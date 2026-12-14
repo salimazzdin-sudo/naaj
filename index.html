@@ -19,6 +19,8 @@ button { background: #2c5f2d; color: white; border: none; cursor: pointer; font-
 button:active { background: #1e4220; }
 button.del { background: #c62828; width: auto; padding: 6px 10px; font-size: 13px; margin: 0; }
 button.mini { background: #1565c0; width: auto; padding: 4px 8px; font-size: 12px; margin: 2px; }
+button.edit { background: #f9a825; color:#333; width: auto; padding: 6px 10px; font-size: 13px; margin: 0; }
+button.cancel { background: #888; width: auto; padding: 6px 10px; font-size: 13px; margin: 0; }
 ul { list-style: none; padding: 0; margin: 0; }
 li { background: #e8f5e9; padding: 10px; margin: 6px 0; border-radius: 8px; }
 .item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 5px; }
@@ -36,6 +38,8 @@ small { color: #666; }
 .alert { background: #ffebee; border-right: 4px solid #c62828; padding: 10px; border-radius: 8px; margin: 6px 0; }
 .warn { background: #fff8e1; border-right: 4px solid #f9a825; padding: 10px; border-radius: 8px; margin: 6px 0; }
 .ok { background: #e8f5e9; border-right: 4px solid #2c5f2d; padding: 10px; border-radius: 8px; margin: 6px 0; }
+.thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; margin-left: 8px; }
+.hidden { display: none; }
 </style>
 </head>
 <body>
@@ -44,7 +48,7 @@ small { color: #666; }
 
 <div class="page active" id="p-sheep">
   <div class="card">
-    <h3>➕ إضافة نعجة</h3>
+    <h3 id="sheep-form-title">➕ إضافة نعجة</h3>
     <input id="s-name" placeholder="اسم النعجة">
     <select id="s-gender"><option>أنثى</option><option>ذكر (كبش)</option></select>
     <input id="s-birth" type="date">
@@ -54,7 +58,12 @@ small { color: #666; }
     <input id="s-weight" type="number" placeholder="الوزن (كغ)" step="0.1">
     <input id="s-parents" placeholder="الأب / الأم (اختياري)">
     <textarea id="s-note" placeholder="ملاحظات" rows="2"></textarea>
-    <button onclick="addSheep()">إضافة</button>
+    <input type="file" id="s-photo" accept="image/*" capture="environment">
+    <small style="color:#666;">📸 اختر صورة (اختياري) — تُصغّر تلقائياً</small>
+    <div class="actions" style="margin-top:8px;">
+      <button onclick="saveSheepForm()" id="sheep-save-btn">إضافة</button>
+      <button class="cancel hidden" onclick="cancelEditSheep()" id="sheep-cancel-btn">إلغاء</button>
+    </div>
   </div>
   <div class="card">
     <h3>القائمة (<span id="sheep-count">0</span>)</h3>
@@ -170,6 +179,9 @@ const DB = {
   expenses: JSON.parse(localStorage.getItem('expenses') || '[]'),
   illness: JSON.parse(localStorage.getItem('illness') || '[]')
 };
+let editingSheepId = null;
+let tempPhoto = null;
+
 function saveAll() { for (const k in DB) localStorage.setItem(k, JSON.stringify(DB[k])); }
 const today = () => new Date().toISOString().slice(0,10);
 function addDays(dateStr, days) {
@@ -191,21 +203,85 @@ function show(page, btn) {
   renderAll();
 }
 
-function addSheep() {
+// ===== الصور =====
+document.getElementById('s-photo').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxSize = 200;
+      let w = img.width, h = img.height;
+      if (w > h) { h = h * maxSize / w; w = maxSize; }
+      else { w = w * maxSize / h; h = maxSize; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      tempPhoto = canvas.toDataURL('image/jpeg', 0.6);
+      alert('✅ تم تحميل الصورة');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+// ===== النعاج =====
+function saveSheepForm() {
   const name = document.getElementById('s-name').value.trim();
   if (!name) return alert('أدخل اسم النعجة');
-  DB.sheep.push({
-    id: Date.now(), name: name,
+  const data = {
+    name: name,
     gender: document.getElementById('s-gender').value,
     birth: document.getElementById('s-birth').value,
     status: document.getElementById('s-status').value,
     weight: document.getElementById('s-weight').value,
     parents: document.getElementById('s-parents').value.trim(),
     note: document.getElementById('s-note').value.trim()
-  });
-  ['s-name','s-birth','s-weight','s-parents','s-note'].forEach(i => document.getElementById(i).value = '');
+  };
+  if (editingSheepId) {
+    const s = DB.sheep.find(x => x.id === editingSheepId);
+    if (s) {
+      Object.assign(s, data);
+      if (tempPhoto) s.photo = tempPhoto;
+    }
+    cancelEditSheep();
+  } else {
+    if (tempPhoto) data.photo = tempPhoto;
+    data.id = Date.now();
+    DB.sheep.push(data);
+    clearSheepForm();
+  }
   saveAll(); renderAll();
 }
+function clearSheepForm() {
+  ['s-name','s-birth','s-weight','s-parents','s-note'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('s-photo').value = '';
+  tempPhoto = null;
+  editingSheepId = null;
+  document.getElementById('sheep-form-title').textContent = '➕ إضافة نعجة';
+  document.getElementById('sheep-save-btn').textContent = 'إضافة';
+  document.getElementById('sheep-cancel-btn').classList.add('hidden');
+}
+function editSheep(id) {
+  const s = DB.sheep.find(x => x.id === id);
+  if (!s) return;
+  editingSheepId = id;
+  tempPhoto = null;
+  document.getElementById('s-name').value = s.name || '';
+  document.getElementById('s-gender').value = s.gender || 'أنثى';
+  document.getElementById('s-birth').value = s.birth || '';
+  document.getElementById('s-status').value = s.status || 'فارغة';
+  document.getElementById('s-weight').value = s.weight || '';
+  document.getElementById('s-parents').value = s.parents || '';
+  document.getElementById('s-note').value = s.note || '';
+  document.getElementById('sheep-form-title').textContent = '✏️ تعديل نعجة: ' + s.name;
+  document.getElementById('sheep-save-btn').textContent = 'حفظ التعديلات';
+  document.getElementById('sheep-cancel-btn').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+function cancelEditSheep() { clearSheepForm(); }
+
 function deleteSheep(id) {
   if (!confirm('حذف هذه النعجة وكل سجلاتها؟')) return;
   DB.sheep = DB.sheep.filter(s => s.id !== id);
@@ -224,15 +300,17 @@ function renderSheep() {
   document.getElementById('sheep-count').textContent = DB.sheep.length;
   document.getElementById('sheep-list').innerHTML = list.map(s => {
     const cls = s.status === 'حامل' ? 'haml' : s.status === 'مرضعة' ? 'morde' : s.status === 'مريضة' ? 'marid' : '';
+    const photo = s.photo ? `<img src="${s.photo}" class="thumb">` : '';
     return `<li>
       <div class="item-head">
-        <strong>${s.name}</strong>
+        <div style="display:flex;align-items:center;">${photo}<strong>${s.name}</strong></div>
         <span class="tag ${cls}">${s.status}</span>
       </div>
       <small>${s.gender}${s.birth ? ' • ميلاد: '+s.birth : ''}${s.weight ? ' • '+s.weight+' كغ' : ''}</small>
       ${s.parents ? '<br><small>الأب/الأم: '+s.parents+'</small>' : ''}
       ${s.note ? '<br><small>📝 '+s.note+'</small>' : ''}
       <div class="actions">
+        <button class="edit" onclick="editSheep(${s.id})">✏️ تعديل</button>
         <button class="mini" onclick="quickStatus(${s.id},'حامل')">حامل</button>
         <button class="mini" onclick="quickStatus(${s.id},'مرضعة')">مرضعة</button>
         <button class="mini" onclick="quickStatus(${s.id},'فارغة')">فارغة</button>
@@ -475,31 +553,4 @@ function exportAll() {
   a.click();
 }
 function importAll(e) {
-  const file = e.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      const data = JSON.parse(ev.target.result);
-      if (!confirm('سيتم استبدال كل البيانات الحالية. متابعة؟')) return;
-      for (const k in DB) DB[k] = data[k] || [];
-      saveAll(); renderAll(); alert('تم الاستيراد ✓');
-    } catch { alert('ملف غير صالح'); }
-  };
-  reader.readAsText(file);
-}
-
-function renderAll() {
-  fillSheepSelects(); renderSheep(); renderMatings(); renderBirths();
-  renderVaccines(); renderWeights(); renderExpenses(); renderIllness(); renderStats();
-}
-
-document.getElementById('b-date').value = today();
-document.getElementById('m-date').value = today();
-document.getElementById('v-date').value = today();
-document.getElementById('w-date').value = today();
-document.getElementById('e-date').value = today();
-document.getElementById('i-date').value = today();
-renderAll();
-</script>
-</body>
-      </html>
+  const file = e.target.files[0]; if (!file)
