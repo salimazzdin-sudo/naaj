@@ -376,10 +376,10 @@ small{color:#666;font-size:12px}
   </div>
 </div>
 
-<!-- صفحة الخلطات العلفية -->
 <div class="page" id="p-feed">
   <div class="card">
     <h3>🌾 موسوعة الخلطات العلفية</h3>
+    <button onclick="promptAddFeed()" style="background:#2c5f2d;margin-bottom:8px">➕ إضافة خلطة جديدة</button>
     <ul id="feed-list"></ul>
   </div>
 </div>
@@ -1814,6 +1814,23 @@ window.saveFeedSafe = function(){
   } catch(err){
     alert('❌ خطأ: ' + err.message);
   }
+};window.promptAddFeed=function(){
+  const name=prompt('🌾 اسم الخلطة:');
+  if(!name)return;
+  const target=prompt('النوع (تسمين/حوامل/مرضعات/خراف/كباش/عام):','عام');
+  if(target===null)return;
+  const ingredients=prompt('المكونات والنسبة:');
+  if(ingredients===null)return;
+  const quantity=prompt('الكمية اليومية:');
+  if(quantity===null)return;
+  const method=prompt('طريقة التقديم:');
+  if(method===null)return;
+  const notes=prompt('ملاحظات:');
+  if(notes===null)return;
+  DB.feed.push({id:Date.now(),name:name.trim(),target:target.trim(),ingredients:ingredients.trim(),quantity:quantity.trim(),method:method.trim(),notes:notes.trim()});
+  saveAll();
+  renderAll();
+  alert('✅ تم حفظ الخلطة');
 };</script>
 </body>
 </html>
