@@ -76,6 +76,11 @@ small{color:#666;font-size:12px}
 .lock-box h2{color:#2c5f2d;margin:0 0 15px}
 .lock-box input{text-align:center;font-size:24px;letter-spacing:8px;font-weight:bold}
 .fab{position:fixed;bottom:95px;left:15px;width:60px;height:60px;border-radius:50%;background:#2c5f2d;color:#fff;font-size:28px;z-index:98;box-shadow:0 4px 12px rgba(0,0,0,.3);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.form-row{background:#f9fbe7;border:1px solid #c5e1a5;border-radius:8px;padding:8px;margin:6px 0}
+.form-row label{display:block;font-size:12px;color:#555;margin:3px 0;font-weight:bold}
+.form-row input,.form-row select,.form-row textarea{background:#fff;margin:2px 0}
+.treatment-row{background:#fff3e0;border:1px solid #ffb74d;border-radius:8px;padding:6px;margin:4px 0}
+.treatment-title{font-size:12px;font-weight:bold;color:#e65100;margin-bottom:3px}
 @media(max-width:400px){.st .n{font-size:18px}}
 </style>
 </head>
@@ -95,7 +100,7 @@ small{color:#666;font-size:12px}
   </div>
 </div>
 
-<!-- صفحة تفاصيل نعجة واحدة -->
+<!-- صفحة تفاصيل نعجة -->
 <div class="page" id="p-sheep-detail">
   <button class="back" onclick="show('sheep',document.querySelector('.nav button'))">← رجوع للقائمة</button>
   <div id="sheep-detail-content"></div>
@@ -108,7 +113,8 @@ small{color:#666;font-size:12px}
     <h3>➕ إضافة نعجة / خروف</h3>
     <input id="s-name" placeholder="اسم النعجة">
     <select id="s-gender"><option>أنثى</option><option>ذكر (كبش)</option></select>
-    <input id="s-birth" type="date">
+    <label style="font-size:13px">تاريخ الميلاد (مثال: 2026-1-5):</label>
+    <input id="s-birth" type="text" placeholder="YYYY-MM-DD أو YYYY-M-D">
     <select id="s-status"><option>فارغة</option><option>حامل</option><option>مرضعة</option><option>مريضة</option></select>
     <input id="s-parents" placeholder="الأب / الأم (اختياري)">
     <textarea id="s-note" placeholder="ملاحظات" rows="1"></textarea>
@@ -117,7 +123,7 @@ small{color:#666;font-size:12px}
   </div>
 </div>
 
-<!-- صفحة تعديل نعجة (نموذج كامل) -->
+<!-- صفحة تعديل نعجة -->
 <div class="page" id="p-edit-sheep">
   <button class="back" onclick="show('sheep',document.querySelector('.nav button'))">← رجوع للقائمة</button>
   <div class="card">
@@ -128,18 +134,63 @@ small{color:#666;font-size:12px}
     <label style="font-size:13px">الجنس:</label>
     <select id="edit-gender"><option>أنثى</option><option>ذكر (كبش)</option></select>
     <label style="font-size:13px">تاريخ الميلاد:</label>
-    <input id="edit-birth" type="date">
+    <input id="edit-birth" type="text" placeholder="YYYY-MM-DD">
     <label style="font-size:13px">الحالة:</label>
     <select id="edit-status"><option>فارغة</option><option>حامل</option><option>مرضعة</option><option>مريضة</option></select>
     <label style="font-size:13px">الأب / الأم:</label>
     <input id="edit-parents" placeholder="اختياري">
     <label style="font-size:13px">ملاحظات:</label>
     <textarea id="edit-note" rows="2"></textarea>
-    <label style="font-size:13px">الصورة (اختياري - اتركها فارغة للإبقاء):</label>
+    <label style="font-size:13px">الصورة (اختياري):</label>
     <input type="file" id="edit-photo" accept="image/*">
     <div id="edit-current-photo"></div>
     <div class="btn-group">
       <button onclick="saveEditSheep()" style="background:#2c5f2d">💾 حفظ التعديلات</button>
+      <button class="del" onclick="show('sheep',document.querySelector('.nav button'))">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- صفحة بيع نعجة (نموذج احترافي) -->
+<div class="page" id="p-sell-sheep">
+  <button class="back" onclick="show('sheep',document.querySelector('.nav button'))">← رجوع للقائمة</button>
+  <div class="card">
+    <h3>💰 بيع النعجة</h3>
+    <p id="sell-sheep-name" style="font-size:14px;color:#666"></p>
+    <input type="hidden" id="sell-id">
+    <label style="font-size:13px">السعر (دج):</label>
+    <input id="sell-price" type="number" placeholder="مثلاً: 5000" step="0.01">
+    <label style="font-size:13px">التاريخ:</label>
+    <input id="sell-date" type="text" placeholder="YYYY-M-D (أو اتركه للتاريخ الحالي)">
+    <label style="font-size:13px">ملاحظات:</label>
+    <textarea id="sell-note" rows="2" placeholder="اختياري"></textarea>
+    <div class="btn-group">
+      <button onclick="saveSellSheep()" style="background:#f9a825">💰 حفظ البيع</button>
+      <button class="del" onclick="show('sheep',document.querySelector('.nav button'))">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- صفحة نافق نعجة (نموذج احترافي) -->
+<div class="page" id="p-dead-sheep">
+  <button class="back" onclick="show('sheep',document.querySelector('.nav button'))">← رجوع للقائمة</button>
+  <div class="card">
+    <h3>⚰️ نافق النعجة</h3>
+    <p id="dead-sheep-name" style="font-size:14px;color:#666"></p>
+    <input type="hidden" id="dead-id">
+    <label style="font-size:13px">السبب:</label>
+    <select id="dead-reason">
+      <option>مرض</option>
+      <option>حادث</option>
+      <option>سبب غير معروف</option>
+      <option>أخرى</option>
+    </select>
+    <label style="font-size:13px">التاريخ:</label>
+    <input id="dead-date" type="text" placeholder="YYYY-M-D (أو اتركه للتاريخ الحالي)">
+    <label style="font-size:13px">ملاحظات:</label>
+    <textarea id="dead-note" rows="2" placeholder="اختياري"></textarea>
+    <div class="btn-group">
+      <button onclick="saveDeadSheep()" style="background:#666">⚰️ حفظ النافق</button>
       <button class="del" onclick="show('sheep',document.querySelector('.nav button'))">إلغاء</button>
     </div>
   </div>
@@ -150,17 +201,19 @@ small{color:#666;font-size:12px}
   <div class="card">
     <h3>🐏 تسجيل تلقيح فردي</h3>
     <select id="m-sheep"></select>
-    <input id="m-date" type="date">
+    <label style="font-size:13px">التاريخ:</label>
+    <input id="m-date" type="text" placeholder="YYYY-M-D">
     <input id="m-ram" placeholder="اسم الفحل / الكبش (اختياري)">
     <input type="hidden" id="m-eid">
     <button onclick="saveMating()">تسجيل التلقيح</button>
     <button class="edt" id="m-cancel" style="display:none" onclick="resetForm('m')">إلغاء التعديل</button>
-    <small style="display:block;color:#666;margin-top:6px">💡 الولادة المتوقعة تُحسب تلقائياً (+150 يوم)</small>
+    <small style="display:block;color:#666;margin-top:6px">💡 الولادة المتوقعة تُحسب تلقائياً</small>
   </div>
   <div class="card">
     <h3>🐏 تسجيل تلقيح جماعي</h3>
     <input id="gm-ram" placeholder="اسم الفحل / الكبش">
-    <input id="gm-date" type="date">
+    <label style="font-size:13px">التاريخ:</label>
+    <input id="gm-date" type="text" placeholder="YYYY-M-D">
     <small style="display:block;color:#666;margin:4px 0">اختر النعاج:</small>
     <div class="btn-group">
       <button class="mini" onclick="selectAllMating(true)" style="background:#1565c0">تحديد الكل</button>
@@ -175,7 +228,8 @@ small{color:#666;font-size:12px}
   <div class="card">
     <h3>🐣 تسجيل ولادة</h3>
     <select id="b-sheep"></select>
-    <input id="b-date" type="date">
+    <label style="font-size:13px">التاريخ:</label>
+    <input id="b-date" type="text" placeholder="YYYY-M-D">
     <div id="babies-container"></div>
     <button class="mini" onclick="addBabyRow()" style="background:#1565c0;width:100%;padding:10px">➕ إضافة مولود</button>
     <input type="hidden" id="b-eid">
@@ -188,7 +242,7 @@ small{color:#666;font-size:12px}
   <div class="card"><h3>سجل الولادات</h3><ul id="births-list"></ul></div>
 </div>
 
-<!-- صفحة التطعيمات (مع فرز فردي/قطيع + زر عائم) -->
+<!-- صفحة التطعيمات -->
 <div class="page" id="p-vaccines">
   <div class="card">
     <h3>💉 التطعيمات</h3>
@@ -203,8 +257,8 @@ small{color:#666;font-size:12px}
     <h3>💉 تطعيم فردي</h3>
     <select id="v-sheep"></select>
     <input id="v-type" placeholder="نوع اللقاح">
-    <input id="v-date" type="date">
-    <input id="v-next" type="date" placeholder="الجرعة القادمة">
+    <input id="v-date" type="text" placeholder="YYYY-M-D">
+    <input id="v-next" type="text" placeholder="الجرعة القادمة (YYYY-M-D)">
     <input type="hidden" id="v-eid">
     <button onclick="saveVaccine()">إضافة</button>
     <button class="edt" id="v-cancel" style="display:none" onclick="resetForm('v')">إلغاء التعديل</button>
@@ -212,8 +266,8 @@ small{color:#666;font-size:12px}
   <div class="card">
     <h3>💉 تطعيم جماعي</h3>
     <input id="gv-type" placeholder="نوع اللقاح">
-    <input id="gv-date" type="date">
-    <input id="gv-next" type="date" placeholder="الجرعة القادمة (اختياري)">
+    <input id="gv-date" type="text" placeholder="YYYY-M-D">
+    <input id="gv-next" type="text" placeholder="الجرعة القادمة">
     <div class="btn-group">
       <button class="mini" onclick="selectAllVacc(true)" style="background:#1565c0">تحديد الكل</button>
       <button class="mini" onclick="selectAllVacc(false)" style="background:#666">إلغاء الكل</button>
@@ -228,7 +282,7 @@ small{color:#666;font-size:12px}
   <div class="card"><h3>💰 إضافة مصروف</h3>
     <select id="e-type"><option>علف</option><option>أدوية</option><option>بيطري</option><option>أخرى</option></select>
     <input id="e-amount" type="number" placeholder="المبلغ" step="0.01">
-    <input id="e-date" type="date">
+    <input id="e-date" type="text" placeholder="YYYY-M-D">
     <input id="e-note" placeholder="ملاحظات">
     <input type="hidden" id="e-eid">
     <button onclick="saveExpense()">إضافة</button>
@@ -237,24 +291,92 @@ small{color:#666;font-size:12px}
   <div class="card"><h3>المصاريف (الإجمالي: <span id="total-exp">0</span>)</h3><ul id="expenses-list"></ul></div>
 </div>
 
-<!-- صفحة موسوعة الأمراض والعلاجات (مع ملاحظاتي + زر عائم) -->
+<!-- صفحة موسوعة الأمراض والعلاجات (دمج + نماذج احترافية) -->
 <div class="page" id="p-illness">
   <div class="card">
-    <h3>🏥 موسوعة الأمراض والعلاجات</h3>
+    <h3>🏥 الأمراض والعلاجات</h3>
     <div class="tabs" id="illness-tabs">
-      <button class="active" onclick="illTab('diseases',this)">📚 الأمراض</button>
-      <button onclick="illTab('treatments',this)">💊 العلاجات</button>
-      <button onclick="illTab('history',this)">📋 الإصابات</button>
+      <button class="active" onclick="illTab('diseases',this)">📚 الأمراض والعلاجات</button>
+      <button onclick="illTab('history',this)">📋 سجل الإصابات</button>
       <button onclick="illTab('notes',this)">📝 ملاحظاتي</button>
     </div>
     <div id="sub-diseases"><ul id="diseases-list"></ul></div>
-    <div id="sub-treatments" class="hidden"><ul id="treatments-list"></ul></div>
     <div id="sub-history" class="hidden"><ul id="illness-list"></ul></div>
     <div id="sub-notes" class="hidden"><ul id="notes-list"></ul></div>
   </div>
 </div>
 
-<!-- صفحة الخلطات العلفية (مع زر عائم) -->
+<!-- صفحة إضافة/تعديل مرض (نموذج احترافي) -->
+<div class="page" id="p-add-disease">
+  <button class="back" onclick="show('illness',document.querySelectorAll('.nav button')[5])">← رجوع</button>
+  <div class="card">
+    <h3 id="disease-form-title">➕ إضافة مرض</h3>
+    <input type="hidden" id="dis-id">
+    <label style="font-size:13px">اسم المرض:</label>
+    <input id="dis-name" placeholder="مثلاً: الطاعون">
+    <label style="font-size:13px">الأعراض:</label>
+    <input id="dis-symptoms" placeholder="حرارة، خمول...">
+    <label style="font-size:13px">الخطورة:</label>
+    <select id="dis-severity"><option>خفيف</option><option>متوسط</option><option>خطير</option></select>
+    <label style="font-size:13px">ملاحظاتك وتجربتك:</label>
+    <textarea id="dis-notes" rows="2"></textarea>
+    <div class="sec-title orange">💊 العلاجات المرتبطة بهذا المرض</div>
+    <div id="treatments-container"></div>
+    <button class="mini" onclick="addTreatmentRow()" style="background:#1565c0;width:100%;padding:10px">➕ إضافة علاج</button>
+    <div class="btn-group">
+      <button onclick="saveDisease()" style="background:#2c5f2d">💾 حفظ المرض</button>
+      <button class="del" onclick="show('illness',document.querySelectorAll('.nav button')[5])">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- صفحة إضافة إصابة (نموذج احترافي) -->
+<div class="page" id="p-add-illness">
+  <button class="back" onclick="show('illness',document.querySelectorAll('.nav button')[5])">← رجوع</button>
+  <div class="card">
+    <h3>🏥 تسجيل إصابة</h3>
+    <input type="hidden" id="ill-eid">
+    <label style="font-size:13px">النعجة:</label>
+    <select id="ill-sheep"></select>
+    <label style="font-size:13px">المرض (من الموسوعة):</label>
+    <select id="ill-disease" onchange="fillDiseaseTreatments()"></select>
+    <label style="font-size:13px">أو اكتب التشخيص يدوياً:</label>
+    <input id="ill-diag" placeholder="اختياري">
+    <label style="font-size:13px">التاريخ:</label>
+    <input id="ill-date" type="text" placeholder="YYYY-M-D">
+    <label style="font-size:13px">العلاج المستخدم:</label>
+    <input id="ill-med" placeholder="مثلاً: مضاد حيوي X - 5 مل">
+    <label style="font-size:13px">الحالة:</label>
+    <select id="ill-status"><option>يتلقى علاج</option><option>شُفي</option><option>مزمن</option></select>
+    <label style="font-size:13px">موعد المراجعة القادم (اختياري):</label>
+    <input id="ill-next" type="text" placeholder="YYYY-M-D">
+    <div class="btn-group">
+      <button onclick="saveIllness()" style="background:#2c5f2d">💾 حفظ الإصابة</button>
+      <button class="del" onclick="show('illness',document.querySelectorAll('.nav button')[5])">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- صفحة إضافة ملاحظة (نموذج احترافي) -->
+<div class="page" id="p-add-note">
+  <button class="back" onclick="show('illness',document.querySelectorAll('.nav button')[5])">← رجوع</button>
+  <div class="card">
+    <h3>📝 إضافة ملاحظة</h3>
+    <input type="hidden" id="note-id">
+    <label style="font-size:13px">النعجة (اختياري - اتركه فارغاً لملاحظة عامة):</label>
+    <select id="note-sheep"><option value="">📌 عام (لكل القطيع)</option></select>
+    <label style="font-size:13px">الملاحظة:</label>
+    <textarea id="note-text" rows="3" placeholder="اكتب ملاحظتك..."></textarea>
+    <label style="font-size:13px">التاريخ:</label>
+    <input id="note-date" type="text" placeholder="YYYY-M-D">
+    <div class="btn-group">
+      <button onclick="saveNote()" style="background:#2c5f2d">💾 حفظ الملاحظة</button>
+      <button class="del" onclick="show('illness',document.querySelectorAll('.nav button')[5])">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- صفحة الخلطات العلفية -->
 <div class="page" id="p-feed">
   <div class="card">
     <h3>🌾 موسوعة الخلطات العلفية</h3>
@@ -262,7 +384,32 @@ small{color:#666;font-size:12px}
   </div>
 </div>
 
-<!-- صفحة الأرشيف (المباع + النافق) -->
+<!-- صفحة إضافة/تعديل خلطة (نموذج احترافي) -->
+<div class="page" id="p-add-feed">
+  <button class="back" onclick="show('feed',document.querySelectorAll('.nav button')[6])">← رجوع</button>
+  <div class="card">
+    <h3 id="feed-form-title">🌾 إضافة خلطة</h3>
+    <input type="hidden" id="feed-id">
+    <label style="font-size:13px">اسم الخلطة:</label>
+    <input id="feed-name" placeholder="مثلاً: خلطة التسمين">
+    <label style="font-size:13px">النوع:</label>
+    <select id="feed-target"><option>تسمين</option><option>حوامل</option><option>مرضعات</option><option>مواليد/خراف</option><option>كباش</option><option>عام</option></select>
+    <label style="font-size:13px">المكونات والنسب:</label>
+    <textarea id="feed-ingredients" rows="2" placeholder="شعير 50%، نخالة 30%..."></textarea>
+    <label style="font-size:13px">الكمية اليومية لكل رأس:</label>
+    <input id="feed-quantity" placeholder="مثلاً: 1 كغ">
+    <label style="font-size:13px">طريقة التقديم:</label>
+    <input id="feed-method" placeholder="مثلاً: مرتين يومياً">
+    <label style="font-size:13px">ملاحظاتك:</label>
+    <textarea id="feed-notes" rows="2"></textarea>
+    <div class="btn-group">
+      <button onclick="saveFeed()" style="background:#2c5f2d">💾 حفظ الخلطة</button>
+      <button class="del" onclick="show('feed',document.querySelectorAll('.nav button')[6])">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- صفحة الأرشيف -->
 <div class="page" id="p-archive">
   <div class="card">
     <h3>🗂️ الأرشيف</h3>
@@ -315,14 +462,14 @@ small{color:#666;font-size:12px}
     <button class="del" onclick="clearAllData()" style="width:100%;padding:10px">🗑️ مسح كل البيانات</button>
   </div>
   <div class="card"><h3>ℹ️ حول التطبيق</h3>
-    <p style="font-size:13px">تطبيق "نعاجي" لإدارة وتربية الأغنام<br>الإصدار 4.0<br>يعمل بدون إنترنت 🐑</p>
+    <p style="font-size:13px">تطبيق "نعاجي" لإدارة وتربية الأغنام<br>الإصدار 5.0<br>يعمل بدون إنترنت 🐑</p>
   </div>
 </div>
 
 <!-- زر الإضافة العائم -->
 <button class="fab" id="fab-add" onclick="fabClick()" style="display:none">➕</button>
 
-<!-- الشريط السفلي (9 أزرار - بدون صوت وأوزان) -->
+<!-- الشريط السفلي -->
 <div class="nav">
   <button class="active" onclick="show('sheep',this)">🐑<br>النعاج</button>
   <button onclick="show('mating',this)">🐏<br>تلقيح</button>
@@ -342,7 +489,6 @@ vaccines:JSON.parse(localStorage.getItem('vaccines')||'[]'),
 expenses:JSON.parse(localStorage.getItem('expenses')||'[]'),
 illness:JSON.parse(localStorage.getItem('illness')||'[]'),
 diseases:JSON.parse(localStorage.getItem('diseases')||'[]'),
-treatments:JSON.parse(localStorage.getItem('treatments')||'[]'),
 feed:JSON.parse(localStorage.getItem('feed')||'[]'),
 notes:JSON.parse(localStorage.getItem('notes')||'[]')
 };
@@ -357,9 +503,20 @@ let lockAnswer=localStorage.getItem('lockAnswer')||'';
 
 function saveAll(){for(const k in DB)localStorage.setItem(k,JSON.stringify(DB[k]))}
 function today(){return new Date().toISOString().slice(0,10)}
-function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)}
+
+// تحويل التاريخ: يقبل 2026-2-2 ← يحوله إلى 2026-02-02
+function fixDate(s){
+  if(!s)return'';
+  s=s.trim();
+  if(!s)return'';
+  const parts=s.split('-');
+  if(parts.length!==3)return s;
+  return parts[0].padStart(4,'0')+'-'+parts[1].padStart(2,'0')+'-'+parts[2].padStart(2,'0');
+}
+
+function addDays(d,n){const x=new Date(fixDate(d));x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)}
 function daysDiff(d){return Math.ceil((new Date(d)-new Date(today()))/86400000)}
-function ageInMonths(birth){if(!birth)return null;const b=new Date(birth);const n=new Date();return (n.getFullYear()-b.getFullYear())*12+(n.getMonth()-b.getMonth())}
+function ageInMonths(birth){if(!birth)return null;const b=new Date(fixDate(birth));const n=new Date();return (n.getFullYear()-b.getFullYear())*12+(n.getMonth()-b.getMonth())}
 function ageText(birth){if(!birth)return'';const m=ageInMonths(birth);if(m<12)return m+' شهر';const y=Math.floor(m/12),r=m%12;return y+' سنة'+(r?' و'+r+' شهر':'')}
 function sheepCategory(s){if(!s.birth)return'غير مصنف';const m=ageInMonths(s.birth);if(m<settings.age)return'خروف';return s.gender==='أنثى'?'بالغة':'كبش'}
 function catLabel(c){return c==='بالغة'?'🐑 نعجة':c==='كبش'?'🐏 كبش':c==='خروف'?'🐣 خروف':'❓ غير مصنف'}
@@ -401,7 +558,8 @@ function birthBadge(s){
 
 function show(p,b){
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
-  document.getElementById('p-'+p).classList.add('active');
+  const pg=document.getElementById('p-'+p);
+  if(pg)pg.classList.add('active');
   document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
   if(b)b.classList.add('active');
   updateFab(p);
@@ -421,8 +579,16 @@ function updateFab(p){
 function fabClick(){
   if(fabAction==='add-sheep')show('add-sheep',null);
   else if(fabAction==='add-feed')show('add-feed',null);
-  else if(fabAction==='add-illness')addIllnessByTab();
-  else if(fabAction==='add-vaccine')show('add-vaccine',null);
+  else if(fabAction==='add-illness'){
+    const t=currentIllTab;
+    if(t==='diseases')show('add-disease',null);
+    else if(t==='history')show('add-illness',null);
+    else if(t==='notes')show('add-note',null);
+  }
+  else if(fabAction==='add-vaccine'){
+    show('vaccines',document.querySelectorAll('.nav button')[3]);
+    setTimeout(()=>{const el=document.getElementById('v-type');if(el)el.focus()},300);
+  }
 }
 
 function compressImage(f,mx,cb){
@@ -451,6 +617,7 @@ function resetForm(p){
 // ===== القفل =====
 function checkLock(){
   if(!lockEnabled)return true;
+  if(sessionStorage.getItem('unlocked')==='true')return true;
   const scr=document.createElement('div');
   scr.className='lock-screen';
   scr.id='lock-screen';
@@ -464,7 +631,7 @@ function tryUnlock(){
   if(v===lockPin){
     const scr=document.getElementById('lock-screen');
     if(scr)scr.remove();
-    localStorage.setItem('unlocked','true');
+    sessionStorage.setItem('unlocked','true');
   }else{
     document.getElementById('lock-msg').textContent='❌ رمز خطأ';
   }
@@ -473,9 +640,10 @@ function tryUnlock(){
 function forgotPin(){
   const ans=prompt('سؤال الأمان: اسم أول نعجة؟');
   if(ans && ans.trim()===lockAnswer){
-    alert('✅ صحيح! يمكنك تغيير الرمز من الإعدادات');
+    alert('✅ صحيح!');
     const scr=document.getElementById('lock-screen');
     if(scr)scr.remove();
+    sessionStorage.setItem('unlocked','true');
   }else{
     alert('❌ إجابة خاطئة');
   }
@@ -516,7 +684,7 @@ function addSheep(){
     DB.sheep.push({
       id:Date.now(),name:n,
       gender:document.getElementById('s-gender').value,
-      birth:document.getElementById('s-birth').value,
+      birth:fixDate(document.getElementById('s-birth').value),
       status:document.getElementById('s-status').value,
       parents:document.getElementById('s-parents').value.trim(),
       note:document.getElementById('s-note').value.trim(),
@@ -552,7 +720,7 @@ function saveEditSheep(){
   if(!n)return alert('أدخل اسم النعجة');
   s.name=n;
   s.gender=document.getElementById('edit-gender').value;
-  s.birth=document.getElementById('edit-birth').value;
+  s.birth=fixDate(document.getElementById('edit-birth').value);
   s.status=document.getElementById('edit-status').value;
   s.parents=document.getElementById('edit-parents').value.trim();
   s.note=document.getElementById('edit-note').value.trim();
@@ -568,17 +736,12 @@ function saveEditSheep(){
 
 function delSheep(id){
   const s=DB.sheep.find(x=>x.id===id);if(!s)return;
-  if(!confirm('⚠️ هل تريد حذف النعجة "'+s.name+'"؟\nسيتم حذف كل سجلاتها (تلقيحات، ولادات، تطعيمات...)'))return;
+  if(!confirm('⚠️ هل تريد حذف النعجة "'+s.name+'"؟\nسيتم حذف كل سجلاتها.'))return;
   if(!confirm('⚠️ تأكيد أخير: لا يمكن التراجع!'))return;
   DB.sheep=DB.sheep.filter(x=>x.id!==id);
-  ['matings','births','vaccines','illness'].forEach(k=>DB[k]=DB[k].filter(r=>r.sheepId!==id));
+  ['matings','births','vaccines','illness','notes'].forEach(k=>DB[k]=DB[k].filter(r=>r.sheepId!==id));
   saveAll();renderAll();
   show('sheep',document.querySelector('.nav button'));
-}
-
-function quickStatus(id,st){
-  const s=DB.sheep.find(x=>x.id===id);
-  if(s){s.status=st;saveAll();renderAll()}
 }
 
 function filterSheep(f,btn){
@@ -588,33 +751,54 @@ function filterSheep(f,btn){
   renderSheep();
 }
 
+// ===== البيع (نموذج احترافي) =====
 function sellSheep(id){
   const s=DB.sheep.find(x=>x.id===id);if(!s)return;
-  const price=prompt('💰 السعر (دج):','');
-  if(price===null)return;
-  const date=prompt('📅 التاريخ (YYYY-MM-DD):',today());
-  if(date===null)return;
-  const note=prompt('📝 ملاحظات (اختياري):','');
-  if(note===null)return;
+  document.getElementById('sell-id').value=id;
+  document.getElementById('sell-sheep-name').textContent='النعجة: '+s.name;
+  document.getElementById('sell-price').value='';
+  document.getElementById('sell-date').value=today();
+  document.getElementById('sell-note').value='';
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('p-sell-sheep').classList.add('active');
+}
+
+function saveSellSheep(){
+  const id=+document.getElementById('sell-id').value;
+  const s=DB.sheep.find(x=>x.id===id);if(!s)return;
+  const price=document.getElementById('sell-price').value;
+  if(!price)return alert('أدخل السعر');
+  const date=fixDate(document.getElementById('sell-date').value)||today();
+  const note=document.getElementById('sell-note').value.trim();
   s.soldDate=date;
   s.soldPrice=+price||0;
-  s.soldNote=note.trim();
+  s.soldNote=note;
   saveAll();renderAll();
   alert('✅ تم أرشفة النعجة كمباعة');
   show('sheep',document.querySelector('.nav button'));
 }
 
+// ===== النافق (نموذج احترافي) =====
 function deadSheep(id){
   const s=DB.sheep.find(x=>x.id===id);if(!s)return;
-  const reason=prompt('⚰️ سبب النافق (مرض / حادث / غير معروف):','مرض');
-  if(reason===null)return;
-  const date=prompt('📅 التاريخ (YYYY-MM-DD):',today());
-  if(date===null)return;
-  const note=prompt('📝 ملاحظات (اختياري):','');
-  if(note===null)return;
+  document.getElementById('dead-id').value=id;
+  document.getElementById('dead-sheep-name').textContent='النعجة: '+s.name;
+  document.getElementById('dead-reason').value='مرض';
+  document.getElementById('dead-date').value=today();
+  document.getElementById('dead-note').value='';
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('p-dead-sheep').classList.add('active');
+}
+
+function saveDeadSheep(){
+  const id=+document.getElementById('dead-id').value;
+  const s=DB.sheep.find(x=>x.id===id);if(!s)return;
+  const reason=document.getElementById('dead-reason').value;
+  const date=fixDate(document.getElementById('dead-date').value)||today();
+  const note=document.getElementById('dead-note').value.trim();
   s.deadDate=date;
-  s.deadReason=reason.trim();
-  s.deadNote=note.trim();
+  s.deadReason=reason;
+  s.deadNote=note;
   saveAll();renderAll();
   alert('✅ تم أرشفة النعجة كنافقة');
   show('sheep',document.querySelector('.nav button'));
@@ -657,13 +841,19 @@ function renderSheep(){
 function fillSelects(){
   const active=DB.sheep.filter(isActive);
   const o=active.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('');
-  ['m-sheep','b-sheep','v-sheep','i-sheep'].forEach(id=>{
+  ['m-sheep','b-sheep','v-sheep','ill-sheep'].forEach(id=>{
     const el=document.getElementById(id);
     if(!el)return;
     const cur=el.value;
     el.innerHTML=o||'<option value="">— لا نعاج —</option>';
     if(cur)el.value=cur;
   });
+  const nsel=document.getElementById('note-sheep');
+  if(nsel){
+    const cur=nsel.value;
+    nsel.innerHTML='<option value="">📌 عام (لكل القطيع)</option>'+o;
+    if(cur)nsel.value=cur;
+  }
 }
 </script><script>
 function openSheep(id){
@@ -754,10 +944,11 @@ function openSheep(id){
   document.getElementById('p-sheep-detail').classList.add('active');
 }
 
+// ===== التلقيح =====
 function saveMating(){
   const sid=+document.getElementById('m-sheep').value;
   if(!sid)return alert('اختر نعجة');
-  const d=document.getElementById('m-date').value||today();
+  const d=fixDate(document.getElementById('m-date').value)||today();
   const r=document.getElementById('m-ram').value.trim();
   const ex=addDays(d,settings.gest);
   const id=document.getElementById('m-eid').value;
@@ -805,7 +996,7 @@ function selectAllMating(v){
 
 function saveGroupMating(){
   const ram=document.getElementById('gm-ram').value.trim();
-  const date=document.getElementById('gm-date').value||today();
+  const date=fixDate(document.getElementById('gm-date').value)||today();
   const checked=[...document.querySelectorAll('.gm-chk:checked')].map(c=>+c.value);
   if(!checked.length)return alert('اختر نعجة واحدة على الأقل');
   const ex=addDays(date,settings.gest);
@@ -840,6 +1031,7 @@ function renderMatings(){
   }
 }
 
+// ===== الولادات =====
 let babyCounter=0;
 function addBabyRow(data){
   babyCounter++;
@@ -859,7 +1051,7 @@ function addBabyRow(data){
 function saveBirth(){
   const sid=+document.getElementById('b-sheep').value;
   if(!sid)return alert('اختر الأم');
-  const d=document.getElementById('b-date').value||today();
+  const d=fixDate(document.getElementById('b-date').value)||today();
   const id=document.getElementById('b-eid').value;
   const rows=[...document.querySelectorAll('.baby-row')];
   const babies=rows.map(r=>({
@@ -929,7 +1121,7 @@ function renderBirths(){
   }).join('')||'<li>لا توجد ولادات</li>';
 }
 </script><script>
-let vaccEditType='single';
+let currentVaccFilter='all';
 function filterVacc(f,btn){
   currentVaccFilter=f;
   document.querySelectorAll('#vacc-tabs button').forEach(b=>b.classList.remove('active'));
@@ -942,8 +1134,8 @@ function saveVaccine(){
   if(!sid)return alert('اختر نعجة');
   const t=document.getElementById('v-type').value.trim();
   if(!t)return alert('أدخل نوع اللقاح');
-  const d=document.getElementById('v-date').value||today();
-  const n=document.getElementById('v-next').value;
+  const d=fixDate(document.getElementById('v-date').value)||today();
+  const n=fixDate(document.getElementById('v-next').value);
   const id=document.getElementById('v-eid').value;
   if(id){
     const v=DB.vaccines.find(x=>x.id===+id);
@@ -959,14 +1151,12 @@ function saveVaccine(){
 function editVaccine(id){
   const v=DB.vaccines.find(x=>x.id===id);if(!v)return;
   if(v.group){
-    const n=prompt('✏️ تعديل تطعيم جماعي\nالاسم/النوع:',v.type);
-    if(n===null)return;
-    const d=prompt('التاريخ (YYYY-MM-DD):',v.date);
-    if(d===null)return;
-    const nx=prompt('الجرعة القادمة (اترك فارغاً إن لا يوجد):',v.next||'');
-    if(nx===null)return;
-    v.type=n.trim()||v.type;v.date=d.trim();v.next=nx.trim();
+    document.getElementById('gv-type').value=v.type;
+    document.getElementById('gv-date').value=v.date;
+    document.getElementById('gv-next').value=v.next||'';
+    DB.vaccines=DB.vaccines.filter(x=>x.id!==id);
     saveAll();renderAll();
+    show('vaccines',document.querySelectorAll('.nav button')[3]);
     return;
   }
   document.getElementById('v-sheep').value=v.sheepId;
@@ -992,8 +1182,8 @@ function selectAllVacc(v){
 function saveGroupVaccine(){
   const type=document.getElementById('gv-type').value.trim();
   if(!type)return alert('أدخل نوع اللقاح');
-  const date=document.getElementById('gv-date').value||today();
-  const next=document.getElementById('gv-next').value;
+  const date=fixDate(document.getElementById('gv-date').value)||today();
+  const next=fixDate(document.getElementById('gv-next').value);
   const checked=[...document.querySelectorAll('.gv-chk:checked')].map(c=>+c.value);
   if(!checked.length)return alert('اختر نعجة واحدة على الأقل');
   DB.vaccines.push({
@@ -1033,7 +1223,7 @@ function saveExpense(){
   const a=document.getElementById('e-amount').value;
   if(!a)return alert('أدخل المبلغ');
   const t=document.getElementById('e-type').value;
-  const d=document.getElementById('e-date').value||today();
+  const d=fixDate(document.getElementById('e-date').value)||today();
   const n=document.getElementById('e-note').value.trim();
   const id=document.getElementById('e-eid').value;
   if(id){
@@ -1080,7 +1270,6 @@ let currentIllTab='diseases';
 function illTab(t,btn){
   currentIllTab=t;
   document.getElementById('sub-diseases').classList.add('hidden');
-  document.getElementById('sub-treatments').classList.add('hidden');
   document.getElementById('sub-history').classList.add('hidden');
   document.getElementById('sub-notes').classList.add('hidden');
   document.getElementById('sub-'+t).classList.remove('hidden');
@@ -1088,108 +1277,279 @@ function illTab(t,btn){
   btn.classList.add('active');
 }
 
-function addIllnessByTab(){
-  if(currentIllTab==='diseases'){
-    const n=prompt('📚 اسم المرض:','');if(!n)return;
-    const sym=prompt('الأعراض (اختياري):','');if(sym===null)return;
-    const sev=prompt('الخطورة (خفيف/متوسط/خطير):','متوسط');if(sev===null)return;
-    const nt=prompt('ملاحظات (اختياري):','');if(nt===null)return;
-    DB.diseases.push({id:Date.now(),name:n.trim(),symptoms:sym.trim(),severity:sev.trim()||'متوسط',notes:nt.trim()});
-  }else if(currentIllTab==='treatments'){
-    const n=prompt('💊 اسم العلاج:','');if(!n)return;
-    const dose=prompt('الجرعة:','');if(dose===null)return;
-    const dur=prompt('المدة:','');if(dur===null)return;
-    const f=prompt('لأي مرض؟ (اختياري):','');if(f===null)return;
-    const nt=prompt('ملاحظات:','');if(nt===null)return;
-    DB.treatments.push({id:Date.now(),name:n.trim(),dose:dose.trim(),duration:dur.trim(),forDisease:f.trim(),notes:nt.trim()});
-  }else if(currentIllTab==='history'){
-    const sid=+document.getElementById('i-sheep').value;
-    if(!sid)return alert('اختر نعجة أولاً');
-    const dg=prompt('🏥 التشخيص:','');if(!dg)return;
-    const d=prompt('التاريخ:',today());if(d===null)return;
-    const m=prompt('العلاج:', '');if(m===null)return;
-    DB.illness.push({id:Date.now(),sheepId:sid,diag:dg.trim(),date:d.trim(),med:m.trim(),status:'يتلقى علاج',next:''});
-    const s=DB.sheep.find(x=>x.id===sid);if(s)s.status='مريضة';
-  }else if(currentIllTab==='notes'){
-    const sid=prompt('🐑 اسم النعجة (اتركه فارغاً لملاحظة عامة):','');
-    if(sid===null)return;
-    let sheepId=null;
-    if(sid.trim()){
-      const s=DB.sheep.find(x=>x.name.includes(sid.trim()));
-      if(s)sheepId=s.id;
-    }
-    const txt=prompt('📝 الملاحظة:','');if(!txt)return;
-    DB.notes.push({id:Date.now(),sheepId:sheepId,text:txt.trim(),date:today()});
+// ===== الأمراض والعلاجات (مدمجة) =====
+function openDisease(id){
+  const d=DB.diseases.find(x=>x.id===id);if(!d)return;
+  document.getElementById('dis-id').value=id;
+  document.getElementById('disease-form-title').textContent='✏️ تعديل مرض';
+  document.getElementById('dis-name').value=d.name||'';
+  document.getElementById('dis-symptoms').value=d.symptoms||'';
+  document.getElementById('dis-severity').value=d.severity||'متوسط';
+  document.getElementById('dis-notes').value=d.notes||'';
+  document.getElementById('treatments-container').innerHTML='';
+  (d.treatments||[]).forEach(t=>addTreatmentRow(t));
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('p-add-disease').classList.add('active');
+}
+
+function addDisease(){
+  document.getElementById('dis-id').value='';
+  document.getElementById('disease-form-title').textContent='➕ إضافة مرض';
+  document.getElementById('dis-name').value='';
+  document.getElementById('dis-symptoms').value='';
+  document.getElementById('dis-severity').value='متوسط';
+  document.getElementById('dis-notes').value='';
+  document.getElementById('treatments-container').innerHTML='';
+  addTreatmentRow();
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('p-add-disease').classList.add('active');
+}
+
+let treatCounter=0;
+function addTreatmentRow(data){
+  treatCounter++;
+  const div=document.createElement('div');
+  div.className='treatment-row';
+  const t=data||{name:'',dose:'',duration:'',notes:''};
+  div.innerHTML='<div class="treatment-title">💊 علاج '+treatCounter+' <button class="del" style="float:left;padding:2px 6px;font-size:11px" onclick="this.parentElement.parentElement.remove()">✕</button></div>'+
+    '<input class="t-name" placeholder="اسم الدواء" value="'+t.name+'">'+
+    '<input class="t-dose" placeholder="الجرعة (مثلاً: 5 مل)" value="'+t.dose+'">'+
+    '<input class="t-duration" placeholder="المدة (مثلاً: 3 أيام)" value="'+t.duration+'">'+
+    '<input class="t-notes" placeholder="ملاحظات (اختياري)" value="'+t.notes+'">';
+  document.getElementById('treatments-container').appendChild(div);
+}
+
+function saveDisease(){
+  const n=document.getElementById('dis-name').value.trim();
+  if(!n)return alert('أدخل اسم المرض');
+  const treatRows=[...document.querySelectorAll('.treatment-row')];
+  const treatments=treatRows.map(r=>({
+    name:r.querySelector('.t-name').value.trim(),
+    dose:r.querySelector('.t-dose').value.trim(),
+    duration:r.querySelector('.t-duration').value.trim(),
+    notes:r.querySelector('.t-notes').value.trim()
+  })).filter(t=>t.name);
+  const id=document.getElementById('dis-id').value;
+  const data={
+    name:n,
+    symptoms:document.getElementById('dis-symptoms').value.trim(),
+    severity:document.getElementById('dis-severity').value,
+    notes:document.getElementById('dis-notes').value.trim(),
+    treatments:treatments
+  };
+  if(id){
+    const d=DB.diseases.find(x=>x.id===+id);
+    if(d)Object.assign(d,data);
+  }else{
+    DB.diseases.push({id:Date.now(),...data});
   }
+  saveAll();renderAll();
+  alert('✅ تم حفظ المرض');
+  show('illness',document.querySelectorAll('.nav button')[5]);
+}
+
+function delDisease(id){
+  if(!confirm('⚠️ هل تريد حذف هذا المرض؟'))return;
+  DB.diseases=DB.diseases.filter(x=>x.id!==id);
   saveAll();renderAll();
 }
 
-function delDisease(id){if(confirm('⚠️ حذف المرض؟')){DB.diseases=DB.diseases.filter(x=>x.id!==id);saveAll();renderAll()}}
 function renderDiseases(){
   const el=document.getElementById('diseases-list');if(!el)return;
   el.innerHTML=DB.diseases.slice().reverse().map(d=>{
     const sc=d.severity==='خطير'?'marid':d.severity==='متوسط'?'haml':'morde';
+    let treats='';
+    if(d.treatments&&d.treatments.length){
+      treats='<div style="margin-top:4px">'+d.treatments.map(t=>'<span class="tag" style="margin:2px">💊 '+t.name+(t.dose?' ('+t.dose+')':'')+'</span>').join('')+'</div>';
+    }
     return '<li><div class="item-head"><strong>'+d.name+'</strong><span class="tag '+sc+'">'+d.severity+'</span></div>'+
       (d.symptoms?'<small>🤒 '+d.symptoms+'</small><br>':'')+
-      (d.notes?'<small>📝 '+d.notes+'</small>':'')+
-      '<div><button class="del" onclick="delDisease('+d.id+')">🗑️</button></div></li>';
-  }).join('')||'<li>لا أمراض في الموسوعة</li>';
+      (d.notes?'<small>📝 '+d.notes+'</small>':'')+treats+
+      '<div style="margin-top:4px"><button class="edt" onclick="openDisease('+d.id+')">✏️ تعديل</button>'+
+      '<button class="del" onclick="delDisease('+d.id+')">🗑️ حذف</button></div></li>';
+  }).join('')||'<li>لا أمراض في الموسوعة. اضغط ➕ لإضافة مرض</li>';
 }
 
-function delTreatment(id){if(confirm('⚠️ حذف العلاج؟')){DB.treatments=DB.treatments.filter(x=>x.id!==id);saveAll();renderAll()}}
-function renderTreatments(){
-  const el=document.getElementById('treatments-list');if(!el)return;
-  el.innerHTML=DB.treatments.slice().reverse().map(t=>{
-    return '<li><div class="item-head"><strong>💊 '+t.name+'</strong>'+(t.forDisease?'<span class="tag">'+t.forDisease+'</span>':'')+'</div>'+
-      (t.dose?'<small>الجرعة: '+t.dose+(t.duration?' • المدة: '+t.duration:'')+'</small><br>':'')+
-      (t.notes?'<small>📝 '+t.notes+'</small>':'')+
-      '<div><button class="del" onclick="delTreatment('+t.id+')">🗑️</button></div></li>';
-  }).join('')||'<li>لا علاجات في الموسوعة</li>';
+// ===== الإصابات =====
+function addIllness(){
+  document.getElementById('ill-eid').value='';
+  document.getElementById('ill-diag').value='';
+  document.getElementById('ill-date').value=today();
+  document.getElementById('ill-med').value='';
+  document.getElementById('ill-status').value='يتلقى علاج';
+  document.getElementById('ill-next').value='';
+  fillSelects();
+  const sel=document.getElementById('ill-disease');
+  if(sel)sel.innerHTML='<option value="">— اختر من الموسوعة —</option>'+DB.diseases.map(d=>'<option value="'+d.name+'">'+d.name+'</option>').join('');
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('p-add-illness').classList.add('active');
 }
 
-function delIllness(id){if(confirm('⚠️ حذف الإصابة؟')){DB.illness=DB.illness.filter(x=>x.id!==id);saveAll();renderAll()}}
+function fillDiseaseTreatments(){
+  const dName=document.getElementById('ill-disease').value;
+  const d=DB.diseases.find(x=>x.name===dName);
+  if(d&&d.treatments&&d.treatments.length){
+    document.getElementById('ill-med').value=d.treatments.map(t=>t.name+(t.dose?' - '+t.dose:'')).join(' + ');
+  }
+}
+
+function saveIllness(){
+  const sid=+document.getElementById('ill-sheep').value;
+  if(!sid)return alert('اختر نعجة');
+  const dSel=document.getElementById('ill-disease').value;
+  const dg=document.getElementById('ill-diag').value.trim()||dSel;
+  if(!dg)return alert('اختر مرضاً أو اكتب التشخيص');
+  const d=fixDate(document.getElementById('ill-date').value)||today();
+  const m=document.getElementById('ill-med').value.trim();
+  const st=document.getElementById('ill-status').value;
+  const next=fixDate(document.getElementById('ill-next').value);
+  const id=document.getElementById('ill-eid').value;
+  if(id){
+    const i=DB.illness.find(x=>x.id===+id);
+    if(i){i.sheepId=sid;i.diag=dg;i.date=d;i.med=m;i.status=st;i.next=next}
+  }else{
+    DB.illness.push({id:Date.now(),sheepId:sid,diag:dg,date:d,med:m,status:st,next:next});
+    const s=DB.sheep.find(x=>x.id===sid);
+    if(s)s.status='مريضة';
+  }
+  saveAll();renderAll();
+  alert('✅ تم حفظ الإصابة');
+  show('illness',document.querySelectorAll('.nav button')[5]);
+}
+
+function editIllness(id){
+  const i=DB.illness.find(x=>x.id===id);if(!i)return;
+  document.getElementById('ill-eid').value=id;
+  fillSelects();
+  const sel=document.getElementById('ill-disease');
+  if(sel)sel.innerHTML='<option value="">— اختر من الموسوعة —</option>'+DB.diseases.map(d=>'<option value="'+d.name+'">'+d.name+'</option>').join('');
+  document.getElementById('ill-sheep').value=i.sheepId;
+  document.getElementById('ill-diag').value=i.diag;
+  document.getElementById('ill-date').value=i.date;
+  document.getElementById('ill-med').value=i.med||'';
+  document.getElementById('ill-status').value=i.status;
+  document.getElementById('ill-next').value=i.next||'';
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('p-add-illness').classList.add('active');
+}
+
+function delIllness(id){
+  if(!confirm('⚠️ هل تريد حذف هذه الإصابة؟'))return;
+  DB.illness=DB.illness.filter(x=>x.id!==id);
+  saveAll();renderAll();
+}
+
 function renderIllness(){
   const el=document.getElementById('illness-list');if(!el)return;
   el.innerHTML=DB.illness.slice().reverse().map(i=>{
     return '<li><div class="item-head"><strong>'+sheepName(i.sheepId)+'</strong><small>'+i.date+'</small></div>'+
       '<small>🏥 '+i.diag+' • '+i.status+(i.med?' • 💊 '+i.med:'')+'</small>'+
-      '<div><button class="del" onclick="delIllness('+i.id+')">🗑️</button></div></li>';
+      '<div><button class="edt" onclick="editIllness('+i.id+')">✏️</button>'+
+      '<button class="del" onclick="delIllness('+i.id+')">🗑️</button></div></li>';
   }).join('')||'<li>لا إصابات</li>';
 }
 
-function delNote(id){if(confirm('⚠️ حذف الملاحظة؟')){DB.notes=DB.notes.filter(x=>x.id!==id);saveAll();renderAll()}}
+// ===== الملاحظات =====
+function addNote(){
+  document.getElementById('note-id').value='';
+  fillSelects();
+  document.getElementById('note-sheep').value='';
+  document.getElementById('note-text').value='';
+  document.getElementById('note-date').value=today();
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('p-add-note').classList.add('active');
+}
+
+function saveNote(){
+  const txt=document.getElementById('note-text').value.trim();
+  if(!txt)return alert('أدخل الملاحظة');
+  const sidVal=document.getElementById('note-sheep').value;
+  const sheepId=sidVal?+sidVal:null;
+  const d=fixDate(document.getElementById('note-date').value)||today();
+  const id=document.getElementById('note-id').value;
+  if(id){
+    const n=DB.notes.find(x=>x.id===+id);
+    if(n){n.sheepId=sheepId;n.text=txt;n.date=d}
+  }else{
+    DB.notes.push({id:Date.now(),sheepId:sheepId,text:txt,date:d});
+  }
+  saveAll();renderAll();
+  alert('✅ تم حفظ الملاحظة');
+  show('illness',document.querySelectorAll('.nav button')[5]);
+}
+
+function delNote(id){
+  if(!confirm('⚠️ هل تريد حذف هذه الملاحظة؟'))return;
+  DB.notes=DB.notes.filter(x=>x.id!==id);
+  saveAll();renderAll();
+}
+
 function renderNotes(){
   const el=document.getElementById('notes-list');if(!el)return;
   el.innerHTML=DB.notes.slice().reverse().map(n=>{
     return '<li><div class="item-head"><strong>'+(n.sheepId?sheepName(n.sheepId):'📌 عام')+'</strong><small>'+n.date+'</small></div>'+
       '<small>📝 '+n.text+'</small>'+
       '<div><button class="del" onclick="delNote('+n.id+')">🗑️</button></div></li>';
-  }).join('')||'<li>لا ملاحظات</li>';
+  }).join('')||'<li>لا ملاحظات. اضغط ➕ لإضافة ملاحظة</li>';
+}
+</script><script>
+// ===== العلف (نماذج احترافية) =====
+function addFeed(){
+  document.getElementById('feed-id').value='';
+  document.getElementById('feed-form-title').textContent='🌾 إضافة خلطة';
+  document.getElementById('feed-name').value='';
+  document.getElementById('feed-target').value='عام';
+  document.getElementById('feed-ingredients').value='';
+  document.getElementById('feed-quantity').value='';
+  document.getElementById('feed-method').value='';
+  document.getElementById('feed-notes').value='';
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('p-add-feed').classList.add('active');
 }
 
-// ===== العلف =====
-function addFeed(){
-  const n=prompt('🌾 اسم الخلطة:');if(!n)return;
-  const t=prompt('النوع (تسمين/حوامل/مرضعات/خراف/كباش/عام):','عام');if(t===null)return;
-  const ing=prompt('المكونات والنسب:');if(ing===null)return;
-  const q=prompt('الكمية اليومية:');if(q===null)return;
-  const m=prompt('طريقة التقديم:');if(m===null)return;
-  const nt=prompt('ملاحظات:');if(nt===null)return;
-  DB.feed.push({id:Date.now(),name:n.trim(),target:t.trim(),ingredients:ing.trim(),quantity:q.trim(),method:m.trim(),notes:nt.trim()});
-  saveAll();renderAll();
-}
 function editFeed(id){
   const f=DB.feed.find(x=>x.id===id);if(!f)return;
-  const n=prompt('اسم الخلطة:',f.name);if(n===null)return;
-  const t=prompt('النوع:',f.target);if(t===null)return;
-  const ing=prompt('المكونات:',f.ingredients);if(ing===null)return;
-  const q=prompt('الكمية:',f.quantity);if(q===null)return;
-  const m=prompt('طريقة التقديم:',f.method);if(m===null)return;
-  const nt=prompt('ملاحظات:',f.notes);if(nt===null)return;
-  f.name=n.trim()||f.name;f.target=t.trim();f.ingredients=ing.trim();f.quantity=q.trim();f.method=m.trim();f.notes=nt.trim();
+  document.getElementById('feed-id').value=id;
+  document.getElementById('feed-form-title').textContent='✏️ تعديل خلطة';
+  document.getElementById('feed-name').value=f.name||'';
+  document.getElementById('feed-target').value=f.target||'عام';
+  document.getElementById('feed-ingredients').value=f.ingredients||'';
+  document.getElementById('feed-quantity').value=f.quantity||'';
+  document.getElementById('feed-method').value=f.method||'';
+  document.getElementById('feed-notes').value=f.notes||'';
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('p-add-feed').classList.add('active');
+}
+
+function saveFeed(){
+  const n=document.getElementById('feed-name').value.trim();
+  if(!n)return alert('أدخل اسم الخلطة');
+  const id=document.getElementById('feed-id').value;
+  const data={
+    name:n,
+    target:document.getElementById('feed-target').value,
+    ingredients:document.getElementById('feed-ingredients').value.trim(),
+    quantity:document.getElementById('feed-quantity').value.trim(),
+    method:document.getElementById('feed-method').value.trim(),
+    notes:document.getElementById('feed-notes').value.trim()
+  };
+  if(id){
+    const f=DB.feed.find(x=>x.id===+id);
+    if(f)Object.assign(f,data);
+  }else{
+    DB.feed.push({id:Date.now(),...data});
+  }
+  saveAll();renderAll();
+  alert('✅ تم حفظ الخلطة');
+  show('feed',document.querySelectorAll('.nav button')[6]);
+}
+
+function delFeed(id){
+  if(!confirm('⚠️ هل تريد حذف هذه الخلطة؟'))return;
+  DB.feed=DB.feed.filter(x=>x.id!==id);
   saveAll();renderAll();
 }
-function delFeed(id){if(confirm('⚠️ حذف الخلطة؟')){DB.feed=DB.feed.filter(x=>x.id!==id);saveAll();renderAll()}}
+
 function renderFeed(){
   const el=document.getElementById('feed-list');if(!el)return;
   el.innerHTML=DB.feed.slice().reverse().map(f=>{
@@ -1318,7 +1678,7 @@ function renderStats(){
     if(s.birth){
       const m=ageInMonths(s.birth);
       if(m===settings.age-1&&s.status!=='مرضعة'){
-        const birth=new Date(s.birth);
+        const birth=new Date(fixDate(s.birth));
         const sixMonth=new Date(birth);sixMonth.setMonth(birth.getMonth()+settings.age);
         const d=Math.ceil((sixMonth-new Date())/86400000);
         if(d>0&&d<=30)alerts.push('<div class="inf">🐣 <b>'+s.name+'</b> سيبلغ '+(s.gender==='أنثى'?'النعاج':'الكباش')+' بعد '+d+' يوم</div>');
@@ -1354,7 +1714,7 @@ function loadSettings(){
 function clearAllData(){
   if(!confirm('⚠️ هل أنت متأكد؟ سيتم مسح كل البيانات نهائياً!'))return;
   if(!confirm('⚠️ تأكيد أخير: لا يمكن التراجع!'))return;
-  ['sheep','matings','births','vaccines','expenses','illness','diseases','treatments','feed','notes'].forEach(k=>{
+  ['sheep','matings','births','vaccines','expenses','illness','diseases','feed','notes'].forEach(k=>{
     DB[k]=[];localStorage.removeItem(k);
   });
   saveAll();renderAll();
@@ -1377,7 +1737,7 @@ function importAll(e){
     try{
       const d=JSON.parse(ev.target.result);
       if(!confirm('⚠️ سيتم استبدال كل البيانات. متابعة؟'))return;
-      ['sheep','matings','births','vaccines','expenses','illness','diseases','treatments','feed','notes'].forEach(k=>{
+      ['sheep','matings','births','vaccines','expenses','illness','diseases','feed','notes'].forEach(k=>{
         DB[k]=d[k]||[];
       });
       if(d.settings)settings=d.settings;
@@ -1404,7 +1764,6 @@ function renderAll(){
   renderExpenses();
   renderIllness();
   renderDiseases();
-  renderTreatments();
   renderNotes();
   renderFeed();
   renderArchive();
