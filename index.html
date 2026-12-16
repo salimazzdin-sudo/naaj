@@ -403,7 +403,7 @@ small{color:#666;font-size:12px}
     <label style="font-size:13px">ملاحظاتك:</label>
     <textarea id="feed-notes" rows="2"></textarea>
     <div class="btn-group">
-      <button onclick="saveFeedsafe()" style="background:#2c5f2d">💾 حفظ الخلطة</button>
+      <button onclick="SaveFeed()" style="background:#2c5f2d">💾 حفظ الخلطة</button>
       <button class="del" onclick="show('feed',document.querySelectorAll('.nav button')[6])">إلغاء</button>
     </div>
   </div>
@@ -1519,7 +1519,7 @@ function editFeed(id){
   document.getElementById('feed-notes').value=f.notes||'';
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
   document.getElementById('p-add-feed').classList.add('active');
-
+}
 function saveFeed(){
   alert('بدء الحفظ...');
   const nameEl=document.getElementById('feed-name');
