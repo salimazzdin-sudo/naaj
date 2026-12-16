@@ -1,4 +1,4 @@
-const CACHE = 'naaj-v1';
+const CACHE = 'naaj-v2';
 const FILES = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
