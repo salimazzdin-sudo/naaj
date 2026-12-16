@@ -403,7 +403,7 @@ small{color:#666;font-size:12px}
     <label style="font-size:13px">ملاحظاتك:</label>
     <textarea id="feed-notes" rows="2"></textarea>
     <div class="btn-group">
-      <button onclick="saveFeed()" style="background:#2c5f2d">💾 حفظ الخلطة</button>
+      <button onclick="saveFeedsafe()" style="background:#2c5f2d">💾 حفظ الخلطة</button>
       <button class="del" onclick="show('feed',document.querySelectorAll('.nav button')[6])">إلغاء</button>
     </div>
   </div>
@@ -1784,6 +1784,36 @@ loadSettings();
 });
 checkLock();
 renderAll();
-</script>
+window.saveFeedSafe = function(){
+  alert('بدء الحفظ...');
+  try{
+    var nameEl = document.getElementById('feed-name');
+    if(!nameEl){ alert('خطأ: حقل الاسم غير موجود'); return; }
+    var n = nameEl.value.trim();
+    if(!n){ alert('أدخل اسم الخلطة'); return; }
+    var idEl = document.getElementById('feed-id');
+    var id = idEl ? idEl.value : '';
+    var data = {
+      name: n,
+      target: document.getElementById('feed-target').value,
+      ingredients: document.getElementById('feed-ingredients').value.trim(),
+      quantity: document.getElementById('feed-quantity').value.trim(),
+      method: document.getElementById('feed-method').value.trim(),
+      notes: document.getElementById('feed-notes').value.trim()
+    };
+    if(id){
+      var f = DB.feed.find(function(x){ return x.id === +id; });
+      if(f){ Object.assign(f, data); }
+      else { DB.feed.push(Object.assign({id: Date.now()}, data)); }
+    } else {
+      DB.feed.push(Object.assign({id: Date.now()}, data));
+    }
+    localStorage.setItem('feed', JSON.stringify(DB.feed));
+    alert('✅ تم حفظ الخلطة بنجاح');
+    show('feed', document.querySelectorAll('.nav button')[6]);
+  } catch(err){
+    alert('❌ خطأ: ' + err.message);
+  }
+};</script>
 </body>
 </html>
