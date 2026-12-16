@@ -1519,31 +1519,37 @@ function editFeed(id){
   document.getElementById('feed-notes').value=f.notes||'';
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
   document.getElementById('p-add-feed').classList.add('active');
-}
 
 function saveFeed(){
-  const n=document.getElementById('feed-name').value.trim();
-  if(!n)return alert('أدخل اسم الخلطة');
-  const id=document.getElementById('feed-id').value;
-  const data={
-    name:n,
-    target:document.getElementById('feed-target').value,
-    ingredients:document.getElementById('feed-ingredients').value.trim(),
-    quantity:document.getElementById('feed-quantity').value.trim(),
-    method:document.getElementById('feed-method').value.trim(),
-    notes:document.getElementById('feed-notes').value.trim()
-  };
-  if(id){
-    const f=DB.feed.find(x=>x.id===+id);
-    if(f)Object.assign(f,data);
-  }else{
-    DB.feed.push({id:Date.now(),...data});
+  alert('بدء الحفظ...');
+  const nameEl=document.getElementById('feed-name');
+  if(!nameEl){alert('خطأ: لم أجد حقل الاسم');return;}
+  const n=nameEl.value.trim();
+  if(!n){alert('أدخل اسم الخلطة');return;}
+  try{
+    const id=document.getElementById('feed-id').value;
+    const data={
+      name:n,
+      target:document.getElementById('feed-target').value,
+      ingredients:document.getElementById('feed-ingredients').value.trim(),
+      quantity:document.getElementById('feed-quantity').value.trim(),
+      method:document.getElementById('feed-method').value.trim(),
+      notes:document.getElementById('feed-notes').value.trim()
+    };
+    if(id){
+      const f=DB.feed.find(x=>x.id===+id);
+      if(f)Object.assign(f,data);
+      else DB.feed.push({id:Date.now(),...data});
+    }else{
+      DB.feed.push({id:Date.now(),...data});
+    }
+    localStorage.setItem('feed',JSON.stringify(DB.feed));
+    alert('✅ تم حفظ الخلطة');
+    show('feed',document.querySelectorAll('.nav button')[6]);
+  }catch(err){
+    alert('خطأ: '+err.message);
   }
-  saveAll();renderAll();
-  alert('✅ تم حفظ الخلطة');
-  show('feed',document.querySelectorAll('.nav button')[6]);
 }
-
 function delFeed(id){
   if(!confirm('⚠️ هل تريد حذف هذه الخلطة؟'))return;
   DB.feed=DB.feed.filter(x=>x.id!==id);
