@@ -403,7 +403,7 @@ small{color:#666;font-size:12px}
     <label style="font-size:13px">ملاحظاتك:</label>
     <textarea id="feed-notes" rows="2"></textarea>
     <div class="btn-group">
-      <button onclick="SaveFeed()" style="background:#2c5f2d">💾 حفظ الخلطة</button>
+      <button onclick="saveFeed()" style="background:#2c5f2d">💾 حفظ الخلطة</button>
       <button class="del" onclick="show('feed',document.querySelectorAll('.nav button')[6])">إلغاء</button>
     </div>
   </div>
@@ -502,7 +502,7 @@ let lockPin=localStorage.getItem('lockPin')||'';
 let lockAnswer=localStorage.getItem('lockAnswer')||'';
 
 function saveAll(){for(const k in DB)localStorage.setItem(k,JSON.stringify(DB[k]))}
-function today(){return new Date().toISOString().slice(0,10)}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 
 // تحويل التاريخ: يقبل 2026-2-2 ← يحوله إلى 2026-02-02
 function fixDate(s){
@@ -514,9 +514,9 @@ function fixDate(s){
   return parts[0].padStart(4,'0')+'-'+parts[1].padStart(2,'0')+'-'+parts[2].padStart(2,'0');
 }
 
-function addDays(d,n){const x=new Date(fixDate(d));x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)}
-function daysDiff(d){return Math.ceil((new Date(d)-new Date(today()))/86400000)}
-function ageInMonths(birth){if(!birth)return null;const b=new Date(fixDate(birth));const n=new Date();return (n.getFullYear()-b.getFullYear())*12+(n.getMonth()-b.getMonth())}
+function addDays(d,n){const p=fixDate(d).split('-').map(Number);if(p.length!==3||p.some(Number.isNaN))return '';const x=new Date(p[0],p[1]-1,p[2]);x.setDate(x.getDate()+Number(n||0));return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
+function daysDiff(d){if(!d)return null;const a=fixDate(d).split('-').map(Number),b=today().split('-').map(Number);if(a.length!==3||a.some(Number.isNaN))return null;return Math.round((Date.UTC(a[0],a[1]-1,a[2])-Date.UTC(b[0],b[1]-1,b[2]))/86400000)}
+function ageInMonths(birth){if(!birth)return null;const p=fixDate(birth).split('-').map(Number);if(p.length!==3||p.some(Number.isNaN))return null;const n=new Date();let m=(n.getFullYear()-p[0])*12+(n.getMonth()+1-p[1]);if(n.getDate()<p[2])m--;return Math.max(0,m)}
 function ageText(birth){if(!birth)return'';const m=ageInMonths(birth);if(m<12)return m+' شهر';const y=Math.floor(m/12),r=m%12;return y+' سنة'+(r?' و'+r+' شهر':'')}
 function sheepCategory(s){if(!s.birth)return'غير مصنف';const m=ageInMonths(s.birth);if(m<settings.age)return'خروف';return s.gender==='أنثى'?'بالغة':'كبش'}
 function catLabel(c){return c==='بالغة'?'🐑 نعجة':c==='كبش'?'🐏 كبش':c==='خروف'?'🐣 خروف':'❓ غير مصنف'}
@@ -1742,11 +1742,13 @@ function importAll(e){
   r.onload=ev=>{
     try{
       const d=JSON.parse(ev.target.result);
+      const keys=['sheep','matings','births','vaccines','expenses','illness','diseases','feed','notes'];
+      if(!d || typeof d!=='object' || keys.some(k=>d[k]!==undefined && !Array.isArray(d[k]))){
+        alert('ملف النسخة الاحتياطية غير صالح أو بنيته غير مكتملة');return;
+      }
       if(!confirm('⚠️ سيتم استبدال كل البيانات. متابعة؟'))return;
-      ['sheep','matings','births','vaccines','expenses','illness','diseases','feed','notes'].forEach(k=>{
-        DB[k]=d[k]||[];
-      });
-      if(d.settings)settings=d.settings;
+      keys.forEach(k=>{DB[k]=Array.isArray(d[k])?d[k]:[];});
+      if(d.settings && typeof d.settings==='object' && !Array.isArray(d.settings))settings={...settings,...d.settings};
       localStorage.setItem('settings',JSON.stringify(settings));
       saveAll();loadSettings();renderAll();
       alert('✅ تم استيراد البيانات بنجاح');
