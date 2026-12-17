@@ -227,6 +227,15 @@ li{background:#f8f7f1;border:1px solid #eae6dc;border-radius:13px;padding:12px;m
 .rl-target-grid label>input[type=checkbox]{width:auto;margin-left:5px}
 @media(max-width:520px){.rl-target-grid{grid-template-columns:1fr}}
 </style>
+
+<meta name="theme-color" content="#2c5f2d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="نعاجي">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 </head>
 <body>
 <header class="app-header">
@@ -2345,4 +2354,12 @@ document.getElementById('rl-basis').addEventListener('change',rlCalculate);
 checkLock();
 renderAll();
 show('home',null);
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function (err) { console.warn('تعذر تسجيل Service Worker:', err); });
+  });
+}
 </script>
