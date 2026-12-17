@@ -80,6 +80,10 @@ small{color:#666;font-size:12px}
 .treatment-title{font-size:12px;font-weight:bold;color:#e65100;margin-bottom:3px}
 @media(max-width:400px){.st .n{font-size:18px}}
 </style>
+<meta name="theme-color" content="#2c5f2d">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 </head>
 <body>
 <h1 id="app-title">🐑 إدارة النعاج</h1><!-- صفحة قائمة النعاج -->
@@ -1771,3 +1775,13 @@ loadSettings();
 checkLock();
 renderAll();
 </script>
+<script>
+// تسجيل التخزين المحلي للتطبيق: يعمل عند فتح التطبيق من HTTPS مثل GitHub Pages
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('تعذر تسجيل وضع عدم الاتصال:', err));
+  });
+}
+</script>
+</body>
+</html>
