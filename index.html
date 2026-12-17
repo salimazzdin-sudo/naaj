@@ -74,7 +74,6 @@ small{color:#666;font-size:12px}
 .lock-box{background:#fff;border-radius:15px;padding:25px;max-width:350px;width:100%;text-align:center}
 .lock-box h2{color:#2c5f2d;margin:0 0 15px}
 .lock-box input{text-align:center;font-size:24px;letter-spacing:8px;font-weight:bold}
-.fab{position:fixed;bottom:95px;left:15px;width:60px;height:60px;border-radius:50%;background:#2c5f2d;color:#fff;font-size:28px;z-index:98;box-shadow:0 4px 12px rgba(0,0,0,.3);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .form-row{background:#f9fbe7;border:1px solid #c5e1a5;border-radius:8px;padding:8px;margin:6px 0}
 .form-row label{display:block;font-size:12px;color:#555;margin:3px 0;font-weight:bold}
 .form-row input,.form-row select,.form-row textarea{background:#fff;margin:2px 0}
@@ -88,6 +87,7 @@ small{color:#666;font-size:12px}
 <div class="page active" id="p-sheep">
   <div class="card">
     <h3>القائمة (<span id="sheep-count">0</span>)</h3>
+    <button onclick="show('add-sheep',null)" style="margin:6px 0">➕ إضافة نعجة / خروف</button>
     <input id="search" placeholder="🔍 بحث بالاسم..." oninput="renderSheep()">
     <div class="tabs" id="sheep-tabs">
       <button class="active" onclick="filterSheep('all',this)">📋 الكل</button>
@@ -302,6 +302,11 @@ small{color:#666;font-size:12px}
     <div id="sub-diseases"><ul id="diseases-list"></ul></div>
     <div id="sub-history" class="hidden"><ul id="illness-list"></ul></div>
     <div id="sub-notes" class="hidden"><ul id="notes-list"></ul></div>
+    <div class="btn-group" style="margin-top:10px">
+      <button onclick="addDisease()">➕ مرض جديد</button>
+      <button onclick="addIllness()">🏥 تسجيل إصابة</button>
+      <button onclick="addNote()">📝 ملاحظة</button>
+    </div>
   </div>
 </div>
 
@@ -378,7 +383,7 @@ small{color:#666;font-size:12px}
 <div class="page" id="p-feed">
   <div class="card">
     <h3>🌾 موسوعة الخلطات العلفية</h3>
-    <button onclick="promptAddFeed()" style="background:#2c5f2d;margin-bottom:8px">➕ إضافة خلطة جديدة</button>
+    <button onclick="addFeed()" style="background:#2c5f2d;margin-bottom:8px">➕ إضافة خلطة جديدة</button>
     <ul id="feed-list"></ul>
   </div>
 </div>
@@ -465,9 +470,6 @@ small{color:#666;font-size:12px}
   </div>
 </div>
 
-<!-- زر الإضافة العائم -->
-<button class="fab" id="fab-add" onclick="fabClick()" style="display:none">➕</button>
-
 <!-- الشريط السفلي -->
 <div class="nav">
   <button class="active" onclick="show('sheep',this)">🐑<br>النعاج</button>
@@ -480,43 +482,58 @@ small{color:#666;font-size:12px}
   <button onclick="show('stats',this)">📊<br>إحصائيات</button>
   <button onclick="show('settings',this)">⚙️<br>إعدادات</button>
 </div><script>
+function readStored(key,fallback){
+  try{
+    const value=localStorage.getItem(key);
+    return value===null?fallback:JSON.parse(value);
+  }catch(error){
+    console.warn('تعذر قراءة البيانات المحفوظة:',key,error);
+    return fallback;
+  }
+}
 const DB={
-sheep:JSON.parse(localStorage.getItem('sheep')||'[]'),
-matings:JSON.parse(localStorage.getItem('matings')||'[]'),
-births:JSON.parse(localStorage.getItem('births')||'[]'),
-vaccines:JSON.parse(localStorage.getItem('vaccines')||'[]'),
-expenses:JSON.parse(localStorage.getItem('expenses')||'[]'),
-illness:JSON.parse(localStorage.getItem('illness')||'[]'),
-diseases:JSON.parse(localStorage.getItem('diseases')||'[]'),
-feed:JSON.parse(localStorage.getItem('feed')||'[]'),
-notes:JSON.parse(localStorage.getItem('notes')||'[]')
+  sheep:readStored('sheep',[]),
+  matings:readStored('matings',[]),
+  births:readStored('births',[]),
+  vaccines:readStored('vaccines',[]),
+  expenses:readStored('expenses',[]),
+  illness:readStored('illness',[]),
+  diseases:readStored('diseases',[]),
+  feed:readStored('feed',[]),
+  notes:readStored('notes',[])
 };
-let settings=JSON.parse(localStorage.getItem('settings')||'{"farm":"إدارة النعاج","gest":150,"age":6,"alert":14}');
+Object.keys(DB).forEach(k=>{if(!Array.isArray(DB[k]))DB[k]=[];});
+let settings={farm:'إدارة النعاج',gest:150,age:6,alert:14,...(readStored('settings',{})||{})};
 let currentFilter='all';
 let currentArchiveFilter='all';
 let currentVaccFilter='all';
-let fabAction='add-sheep';
 let lockEnabled=localStorage.getItem('lockEnabled')==='true';
 let lockPin=localStorage.getItem('lockPin')||'';
 let lockAnswer=localStorage.getItem('lockAnswer')||'';
 
-function saveAll(){for(const k in DB)localStorage.setItem(k,JSON.stringify(DB[k]))}
+function saveAll(){
+  try{for(const k in DB)localStorage.setItem(k,JSON.stringify(DB[k]));}
+  catch(error){alert('تعذر حفظ البيانات. قد تكون مساحة التخزين ممتلئة. صدّر نسخة احتياطية ثم حرّر مساحة.');console.error(error);}
+}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 
 // تحويل التاريخ: يقبل 2026-2-2 ← يحوله إلى 2026-02-02
 function fixDate(s){
   if(!s)return'';
-  s=s.trim();
+  s=String(s).trim();
   if(!s)return'';
   const parts=s.split('-');
-  if(parts.length!==3)return s;
-  return parts[0].padStart(4,'0')+'-'+parts[1].padStart(2,'0')+'-'+parts[2].padStart(2,'0');
+  if(parts.length!==3||parts.some(x=>!/^\d+$/.test(x)))return '';
+  const [y,m,d]=parts.map(Number);
+  const date=new Date(y,m-1,d);
+  if(!y||m<1||m>12||d<1||date.getFullYear()!==y||date.getMonth()!==m-1||date.getDate()!==d)return '';
+  return String(y).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 }
 
 function addDays(d,n){const p=fixDate(d).split('-').map(Number);if(p.length!==3||p.some(Number.isNaN))return '';const x=new Date(p[0],p[1]-1,p[2]);x.setDate(x.getDate()+Number(n||0));return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
 function daysDiff(d){if(!d)return null;const a=fixDate(d).split('-').map(Number),b=today().split('-').map(Number);if(a.length!==3||a.some(Number.isNaN))return null;return Math.round((Date.UTC(a[0],a[1]-1,a[2])-Date.UTC(b[0],b[1]-1,b[2]))/86400000)}
 function ageInMonths(birth){if(!birth)return null;const p=fixDate(birth).split('-').map(Number);if(p.length!==3||p.some(Number.isNaN))return null;const n=new Date();let m=(n.getFullYear()-p[0])*12+(n.getMonth()+1-p[1]);if(n.getDate()<p[2])m--;return Math.max(0,m)}
-function ageText(birth){if(!birth)return'';const m=ageInMonths(birth);if(m<12)return m+' شهر';const y=Math.floor(m/12),r=m%12;return y+' سنة'+(r?' و'+r+' شهر':'')}
+function ageText(birth){if(!birth)return'';const m=ageInMonths(birth);if(m===null)return'';if(m<12)return m+' شهر';const y=Math.floor(m/12),r=m%12;return y+' سنة'+(r?' و'+r+' شهر':'')}
 function sheepCategory(s){if(!s.birth)return'غير مصنف';const m=ageInMonths(s.birth);if(m<settings.age)return'خروف';return s.gender==='أنثى'?'بالغة':'كبش'}
 function catLabel(c){return c==='بالغة'?'🐑 نعجة':c==='كبش'?'🐏 كبش':c==='خروف'?'🐣 خروف':'❓ غير مصنف'}
 function sheepName(id){const s=DB.sheep.find(x=>x.id===id);return s?s.name:'(محذوفة)'}
@@ -561,34 +578,9 @@ function show(p,b){
   if(pg)pg.classList.add('active');
   document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
   if(b)b.classList.add('active');
-  updateFab(p);
   renderAll();
 }
 
-function updateFab(p){
-  const fab=document.getElementById('fab-add');
-  if(!fab)return;
-  if(p==='sheep'){fab.style.display='flex';fabAction='add-sheep'}
-  else if(p==='feed'){fab.style.display='flex';fabAction='add-feed'}
-  else if(p==='illness'){fab.style.display='flex';fabAction='add-illness'}
-  else if(p==='vaccines'){fab.style.display='flex';fabAction='add-vaccine'}
-  else{fab.style.display='none'}
-}
-
-function fabClick(){
-  if(fabAction==='add-sheep')show('add-sheep',null);
-  else if(fabAction==='add-feed')show('add-feed',null);
-  else if(fabAction==='add-illness'){
-    const t=currentIllTab;
-    if(t==='diseases')show('add-disease',null);
-    else if(t==='history')show('add-illness',null);
-    else if(t==='notes')show('add-note',null);
-  }
-  else if(fabAction==='add-vaccine'){
-    show('vaccines',document.querySelectorAll('.nav button')[3]);
-    setTimeout(()=>{const el=document.getElementById('v-type');if(el)el.focus()},300);
-  }
-}
 
 function compressImage(f,mx,cb){
   const r=new FileReader();
@@ -1120,7 +1112,6 @@ function renderBirths(){
   }).join('')||'<li>لا توجد ولادات</li>';
 }
 </script><script>
-let currentVaccFilter='all';
 function filterVacc(f,btn){
   currentVaccFilter=f;
   document.querySelectorAll('#vacc-tabs button').forEach(b=>b.classList.remove('active'));
@@ -1255,11 +1246,11 @@ function delExpense(id){
 }
 
 function renderExpenses(){
-  const tot=DB.expenses.reduce((s,e)=>s+e.amount,0);
+  const tot=DB.expenses.reduce((sum,e)=>sum+(+e.amount||0),0);
   document.getElementById('total-exp').textContent=tot.toFixed(2);
   document.getElementById('expenses-list').innerHTML=DB.expenses.slice().reverse().map(e=>{
     return '<li><div class="item-head"><strong>'+e.type+'</strong><small>'+e.date+'</small></div>'+
-      '<small>💰 '+e.amount.toFixed(2)+(e.note?' • '+e.note:'')+'</small>'+
+      '<small>💰 '+(+e.amount||0).toFixed(2)+(e.note?' • '+e.note:'')+'</small>'+
       '<div><button class="edt" onclick="editExpense('+e.id+')">✏️</button>'+
       '<button class="del" onclick="delExpense('+e.id+')">🗑️</button></div></li>';
   }).join('')||'<li>لا مصاريف</li>';
@@ -1520,35 +1511,30 @@ function editFeed(id){
   document.getElementById('p-add-feed').classList.add('active');
 }
 function saveFeed(){
-  alert('بدء الحفظ...');
-  const nameEl=document.getElementById('feed-name');
-  if(!nameEl){alert('خطأ: لم أجد حقل الاسم');return;}
-  const n=nameEl.value.trim();
-  if(!n){alert('أدخل اسم الخلطة');return;}
-  try{
-    const id=document.getElementById('feed-id').value;
-    const data={
-      name:n,
-      target:document.getElementById('feed-target').value,
-      ingredients:document.getElementById('feed-ingredients').value.trim(),
-      quantity:document.getElementById('feed-quantity').value.trim(),
-      method:document.getElementById('feed-method').value.trim(),
-      notes:document.getElementById('feed-notes').value.trim()
-    };
-    if(id){
-      const f=DB.feed.find(x=>x.id===+id);
-      if(f)Object.assign(f,data);
-      else DB.feed.push({id:Date.now(),...data});
-    }else{
-      DB.feed.push({id:Date.now(),...data});
-    }
-    localStorage.setItem('feed',JSON.stringify(DB.feed));
-    alert('✅ تم حفظ الخلطة');
-    show('feed',document.querySelectorAll('.nav button')[6]);
-  }catch(err){
-    alert('خطأ: '+err.message);
+  const n=document.getElementById('feed-name').value.trim();
+  if(!n)return alert('أدخل اسم الخلطة');
+  const id=document.getElementById('feed-id').value;
+  const data={
+    name:n,
+    target:document.getElementById('feed-target').value,
+    ingredients:document.getElementById('feed-ingredients').value.trim(),
+    quantity:document.getElementById('feed-quantity').value.trim(),
+    method:document.getElementById('feed-method').value.trim(),
+    notes:document.getElementById('feed-notes').value.trim()
+  };
+  if(id){
+    const f=DB.feed.find(x=>x.id===+id);
+    if(f)Object.assign(f,data);
+    else DB.feed.push({id:Date.now(),...data});
+  }else{
+    DB.feed.push({id:Date.now(),...data});
   }
+  saveAll();
+  renderAll();
+  alert('✅ تم حفظ الخلطة');
+  show('feed',document.querySelectorAll('.nav button')[6]);
 }
+
 function delFeed(id){
   if(!confirm('⚠️ هل تريد حذف هذه الخلطة؟'))return;
   DB.feed=DB.feed.filter(x=>x.id!==id);
@@ -1618,7 +1604,7 @@ function renderStats(){
   const ma=active.filter(s=>s.status==='مريضة').length;
   const sold=DB.sheep.filter(s=>s.soldDate);
   const dead=DB.sheep.filter(s=>s.deadDate);
-  const te=DB.expenses.reduce((s,e)=>s+e.amount,0);
+  const te=DB.expenses.reduce((sum,e)=>sum+(+e.amount||0),0);
   let tb=0,ta=0;
   DB.births.forEach(b=>{
     if(b.babies&&b.babies.length>0){
@@ -1785,53 +1771,4 @@ loadSettings();
 });
 checkLock();
 renderAll();
-window.saveFeedSafe = function(){
-  alert('بدء الحفظ...');
-  try{
-    var nameEl = document.getElementById('feed-name');
-    if(!nameEl){ alert('خطأ: حقل الاسم غير موجود'); return; }
-    var n = nameEl.value.trim();
-    if(!n){ alert('أدخل اسم الخلطة'); return; }
-    var idEl = document.getElementById('feed-id');
-    var id = idEl ? idEl.value : '';
-    var data = {
-      name: n,
-      target: document.getElementById('feed-target').value,
-      ingredients: document.getElementById('feed-ingredients').value.trim(),
-      quantity: document.getElementById('feed-quantity').value.trim(),
-      method: document.getElementById('feed-method').value.trim(),
-      notes: document.getElementById('feed-notes').value.trim()
-    };
-    if(id){
-      var f = DB.feed.find(function(x){ return x.id === +id; });
-      if(f){ Object.assign(f, data); }
-      else { DB.feed.push(Object.assign({id: Date.now()}, data)); }
-    } else {
-      DB.feed.push(Object.assign({id: Date.now()}, data));
-    }
-    localStorage.setItem('feed', JSON.stringify(DB.feed));
-    alert('✅ تم حفظ الخلطة بنجاح');
-    show('feed', document.querySelectorAll('.nav button')[6]);
-  } catch(err){
-    alert('❌ خطأ: ' + err.message);
-  }
-};window.promptAddFeed=function(){
-  const name=prompt('🌾 اسم الخلطة:');
-  if(!name)return;
-  const target=prompt('النوع (تسمين/حوامل/مرضعات/خراف/كباش/عام):','عام');
-  if(target===null)return;
-  const ingredients=prompt('المكونات والنسبة:');
-  if(ingredients===null)return;
-  const quantity=prompt('الكمية اليومية:');
-  if(quantity===null)return;
-  const method=prompt('طريقة التقديم:');
-  if(method===null)return;
-  const notes=prompt('ملاحظات:');
-  if(notes===null)return;
-  DB.feed.push({id:Date.now(),name:name.trim(),target:target.trim(),ingredients:ingredients.trim(),quantity:quantity.trim(),method:method.trim(),notes:notes.trim()});
-  saveAll();
-  renderAll();
-  alert('✅ تم حفظ الخلطة');
-};</script>
-</body>
-</html>
+</script>
