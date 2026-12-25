@@ -1,4 +1,4 @@
-const CACHE = 'raee-complete-v6-inra-eu3';
+const CACHE = 'raee-complete-v6-inra-eu4';
 const FILES = [
   './',
   './index.html',
