@@ -1,44 +1,73 @@
+const CACHE = 'raee-complete-v6-inra-eu3';
+const FILES = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png'
+];
 
-/* نعاجي 8.0 — تحديث آمن للنسخة المثبتة */
-const CACHE = 'naaj-v800';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
-
-self.addEventListener('install', event => {
-  event.waitUntil(
+// تثبيت: فتح الكاش وإضافة الملفات
+self.addEventListener('install', e => {
+  e.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(FILES))
+      .then(c => c.addAll(FILES).catch(err => {
+        // إذا فشل أحد الملفات (مثل الأيقونات المفقودة)، سجل الخطأ لكن لا توقف التثبيت
+        console.warn('SW: بعض الملفات لم تُخزن مؤقتاً', err);
+      }))
       .then(() => self.skipWaiting())
   );
 });
 
-self.addEventListener('activate', event => {
-  event.waitUntil(
+// تفعيل: حذف الكاشات القديمة
+self.addEventListener('activate', e => {
+  e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(ks => Promise.all(
+        ks.filter(k => k !== CACHE).map(k => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  const url = new URL(request.url);
+// جلب: استراتيجية ذكية
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
 
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  const url = new URL(e.request.url);
+  const isHTML = url.pathname.endsWith('/') || url.pathname.endsWith('.html');
 
-  // Try the live site first; if offline, use the saved copy.
-  event.respondWith(
-    fetch(request)
-      .then(response => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE).then(cache => cache.put(request, copy));
-        }
-        return response;
+  if (isHTML) {
+    // Network First لملفات HTML: حاول الشبكة أولاً، ثم الكاش
+    e.respondWith(
+      fetch(e.request)
+        .then(r => {
+          if (r.ok) {
+            const cp = r.clone();
+            caches.open(CACHE).then(x => x.put(e.request, cp));
+          }
+          return r;
+        })
+        .catch(() => caches.match(e.request, { ignoreSearch: true })
+          .then(c => c || caches.match('./index.html'))
+        )
+    );
+    return;
+  }
+
+  // Cache First لبقية الملفات (CSS, JS, صور, ...)
+  e.respondWith(
+    caches.match(e.request, { ignoreSearch: true })
+      .then(c => {
+        if (c) return c;
+        return fetch(e.request).then(r => {
+          if (r.ok) {
+            const cp = r.clone();
+            caches.open(CACHE).then(x => x.put(e.request, cp));
+          }
+          return r;
+        });
       })
-      .catch(() => caches.match(request).then(cached => {
-        if (cached) return cached;
-        if (request.mode === 'navigate') return caches.match('./index.html');
-        return Response.error();
-      }))
+      .catch(() => caches.match('./index.html'))
   );
 });
