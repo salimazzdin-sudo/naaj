@@ -187,46 +187,136 @@ bindForm('f-finance',async()=>put('finance',{id:uid(),kind:$('f-kind').value,cat
 bindForm('f-stock',async()=>{let name=$('s-name').value.trim(),kind=$('s-kind').value,qty=n($('s-qty').value),unit=$('s-unit').value,min=n($('s-min').value);if(!name||!Number.isFinite(qty)||qty<=0||min<0)throw Error('invalid stock');let same=data.stockMoves.filter(x=>x.name.trim().toLocaleLowerCase()===name.toLocaleLowerCase());if(same.some(x=>x.unit!==unit))throw Error('unit mismatch');let balance=same.reduce((t,x)=>t+(x.kind==='in'?1:-1)*n(x.qty),0);if(kind==='out'&&qty>balance+1e-9)throw Error('insufficient stock');await put('stockMoves',{id:uid(),name,kind,qty,unit,min,date:$('s-date').value,notes:$('s-notes').value})});
 bindForm('f-pasture',async()=>put('pasture',{id:uid(),area:$('r-area').value,group:$('r-group').value,start:$('r-start').value,end:$('r-end').value,size:n($('r-size').value),notes:$('r-notes').value}));
 const assistantHistory=[];
-const ASSISTANT_LEARN_KEY='raee_assistant_learned_terms_v1';
-const ASSISTANT_PENDING_KEY='raee_assistant_pending_learning_v1';
-function assistantNorm(v){return String(v||'').toLocaleLowerCase('ar').normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[؟?،,؛;]/g,' ').replace(/\s+/g,' ').trim()}
-function assistantLoadLearned(){try{let x=JSON.parse(localStorage.getItem(ASSISTANT_LEARN_KEY)||'[]');return Array.isArray(x)?x.filter(v=>v&&typeof v.term==='string'&&typeof v.meaning==='string'):[]}catch(_){return []}}
+const ASSISTANT_LEARN_KEY='raee_assistant_learned_terms_v2';
+const ASSISTANT_PENDING_KEY='raee_assistant_pending_learning_v2';
+function assistantNorm(v){return String(v||'').toLocaleLowerCase('ar').normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[؟?،,؛;]/g,' ').replace(/[«»“”"']/g,'').replace(/\s+/g,' ').trim()}
+function assistantLoadLearned(){try{let raw=localStorage.getItem(ASSISTANT_LEARN_KEY);if(raw===null){let old=JSON.parse(localStorage.getItem('raee_assistant_learned_terms_v1')||'[]');if(Array.isArray(old)){localStorage.setItem(ASSISTANT_LEARN_KEY,JSON.stringify(old));raw=JSON.stringify(old)}}let x=JSON.parse(raw||'[]');return Array.isArray(x)?x.filter(v=>v&&typeof v.term==='string'&&typeof v.meaning==='string'&&v.term.trim()&&v.meaning.trim()):[]}catch(_){return []}}
 function assistantSaveLearned(items){localStorage.setItem(ASSISTANT_LEARN_KEY,JSON.stringify(items));assistantRenderLearned()}
-function assistantRenderLearned(){let host=$('assistantLearnedList');if(!host)return;let items=assistantLoadLearned();host.innerHTML='';if(!items.length){host.className='empty';host.textContent='لا توجد كلمات متعلّمة بعد.';return}host.className='';for(let item of items){let row=document.createElement('div');row.className='rowline';let label=document.createElement('span');label.textContent='«'+item.term+'» تعني: '+item.meaning;let del=document.createElement('button');del.className='btn danger small';del.type='button';del.textContent='حذف';del.onclick=()=>{assistantSaveLearned(assistantLoadLearned().filter(x=>x.id!==item.id));assistantSay('حذفت الكلمة من قاموس التعلم.','bot')};row.append(label,del);host.appendChild(row)}}
-function assistantApplyLearned(raw){let q=assistantNorm(raw);for(const item of assistantLoadLearned().sort((a,b)=>b.term.length-a.term.length)){let term=assistantNorm(item.term);if(term&&q.includes(term))q=q.split(term).join(' '+assistantNorm(item.meaning)+' ')}return q}
+function assistantRenderLearned(){let host=$('assistantLearnedList');if(!host)return;let items=assistantLoadLearned();host.innerHTML='';if(!items.length){host.className='empty';host.textContent='لا توجد كلمات متعلّمة بعد.';return}host.className='';for(let item of items){let row=document.createElement('div');row.className='rowline';let label=document.createElement('span');label.textContent='«'+item.term+'» تعني: '+item.meaning;let edit=document.createElement('button');edit.className='btn secondary small';edit.type='button';edit.textContent='تعديل';edit.onclick=()=>{let term=prompt('تعديل الكلمة أو العبارة:',item.term);if(term===null)return;let meaning=prompt('تعديل معناها:',item.meaning);if(meaning===null)return;if(!term.trim()||!meaning.trim()){toast('الكلمة والمعنى مطلوبان');return}let items=assistantLoadLearned().filter(x=>x.id!==item.id);items.push({...item,term:term.trim(),meaning:meaning.trim(),updatedAt:new Date().toISOString()});assistantSaveLearned(items);assistantSay('تم تعديل المصطلح في قاموس التعلم.')};let del=document.createElement('button');del.className='btn danger small';del.type='button';del.textContent='حذف';del.onclick=()=>{assistantSaveLearned(assistantLoadLearned().filter(x=>x.id!==item.id));assistantSay('حذفت الكلمة من قاموس التعلم.','bot')};row.append(label,edit,del);host.appendChild(row)}}
+function assistantApplyLearned(raw){let q=assistantNorm(raw),items=assistantLoadLearned().sort((a,b)=>assistantNorm(b.term).length-assistantNorm(a.term).length);for(const item of items){let term=assistantNorm(item.term),meaning=assistantNorm(item.meaning);if(term&&meaning){let escaped=term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');q=q.replace(new RegExp('(^| )'+escaped+'(?= |$)','g'),' $1'+meaning+' ');q=q.replace(/\s+/g,' ').trim()}}return q}
 function assistantSay(message,kind='bot',actions=[]){let chat=$('assistantChat');let el=document.createElement('div');el.className='assistant-msg '+kind;el.textContent=message;for(const act of actions){let b=document.createElement('button');b.className='btn secondary small';b.type='button';b.textContent=act.label;b.onclick=act.run;el.appendChild(b)}chat.appendChild(el);chat.scrollTop=chat.scrollHeight}
 function assistantAnimal(q,raw=''){raw=String(raw||'');let tokens=[...data.animals].filter(a=>{let code=assistantNorm(a.code),name=assistantNorm(a.name);return (code&&q.includes(code))||(name&&name.length>1&&q.includes(name))});if(tokens.length===1)return tokens[0];let m=raw.match(/(?:رقم|النعجه|النعجة|الحيوان|ملف)\s*([\w-]+)/i);if(m){let v=assistantNorm(m[1]);let a=data.animals.find(x=>assistantNorm(x.code)===v||assistantNorm(x.name)===v);if(a)return a}return null}
 function assistantOpenBreeding(type){showPage('breeding');let b=document.querySelector('[data-breeding-form="'+type+'"]');if(b)b.click()}
-function assistantRun(){let raw=$('ask').value.trim();if(!raw)return;assistantSay(raw,'user');$('ask').value='';let ans='',actions=[];let pending=null;try{pending=JSON.parse(localStorage.getItem(ASSISTANT_PENDING_KEY)||'null')}catch(_){}if(pending){let m=raw.match(/^\s*(?:الكلمه|الكلمة)?\s*(.+?)\s*(?:=|تعني|معناها|بمعني|بمعنى)\s*(.+)\s*$/);if(m){let items=assistantLoadLearned(),term=m[1].trim().replace(/^['"«]|['"»]$/g,''),meaning=m[2].trim();items=items.filter(x=>assistantNorm(x.term)!==assistantNorm(term));items.push({id:Date.now().toString(36),term,meaning,createdAt:new Date().toISOString()});assistantSaveLearned(items);localStorage.removeItem(ASSISTANT_PENDING_KEY);assistantSay('تم حفظ التصحيح: «'+term+'» تعني «'+meaning+'». سأستخدم هذا المعنى في الأسئلة القادمة، ويمكنك مراجعته في قاموس راعي المتعلّم.');assistantHistory.push({user:raw,assistant:'تم حفظ تصحيح كلمة '+term});return}else{assistantSay('حتى أتعلمها بدقة، اكتب التصحيح بهذا الشكل: الكلمة = معناها. مثال: الشارف = النعجة الكبيرة. لم أحفظ شيئاً بعد.');return}}let q=assistantApplyLearned(raw),animals=data.animals,live=active(),females=live.filter(x=>x.sex==='أنثى'),males=live.filter(x=>x.sex==='ذكر');
-const has=(...words)=>words.some(w=>q.includes(assistantNorm(w)));
-const count=(arr)=>String(arr.length);
-const matchedAnimal=assistantAnimal(q,raw);
-if(has('مساعدة','ماذا تستطيع','كيف استعمل','الاوامر')){ans='أستطيع حالياً قراءة إحصاءات القطيع، عرض الحوامل ومواعيد الولادة، البحث عن حيوان وفتح ملفه، عرض النواقص الصحية والأوزان والمخزون والمالية، وفتح صفحات أو نماذج التسجيل. قل لي طلبك بصيغة طبيعية.'}
-else if(has('افتح','اذهب','انتقل','روح','صفحة')){let page=null;if(has('القطيع','الحيوانات'))page='herd';else if(has('التكاثر','التلقيح','الولادات','الحمل'))page='breeding';else if(has('العلف','التغذيه','التغذية','الخلطات'))page='feed';else if(has('الصحه','الصحة','العلاج'))page='health';else if(has('الماليه','المالية','المصاريف','الايرادات'))page='finance';else if(has('المخزون'))page='stock';else if(has('التقارير'))page='reports';else if(has('المساعد'))page='assistant';if(page){showPage(page);ans='تم فتح صفحة '+({herd:'القطيع',breeding:'التكاثر والولادات',feed:'التغذية',health:'الصحة',finance:'المالية',stock:'المخزون',reports:'التقارير',assistant:'المساعد'}[page])+'.'}else ans='لم أحدد الصفحة المطلوبة. اذكر اسمها: القطيع أو التكاثر أو التغذية أو الصحة أو المالية أو المخزون أو التقارير.'}
-else if(has('اضف','اضافة','سجل','انشئ','جديد')&&has('نعجه','حيوان','كبش','حمل')){showPage('herd');setTimeout(()=>animalForm(null),80);ans='فتحت نموذج إضافة حيوان. أدخل بياناته ثم احفظ.'}
-else if(has('تلقيح جديد','اضف تلقيح','سجل تلقيح')){assistantOpenBreeding('mating');ans='فتحت نموذج تسجيل التلقيح. اختر النعجة والكبش وأدخل التاريخ.'}
-else if(has('ولادة جديدة','اضف ولادة','سجل ولادة')){assistantOpenBreeding('birth');ans='فتحت نموذج تسجيل الولادة. أدخل الأم والتاريخ وعدد المواليد.'}
-else if(has('فحص جديد','افحص','فحص حمل','سجل فحص')){assistantOpenBreeding('preg');ans='فتحت نموذج فحص الحمل. اختر النعجة والنتيجة والتاريخ.'}
-else if(matchedAnimal&&(has('افتح','ملف','اعرض','معلومات','بيانات')||q===assistantNorm(matchedAnimal.code)||q===assistantNorm(matchedAnimal.name))){profile(animal.id);ans='فتحت ملف '+animal.code+(animal.name?' · '+animal.name:'')+'.'}
-else if(has('كم','عدد','احصاء','احصائيه','اجمالي','مجموع')&&has('حامل','حوامل')){let ps=pregnancies();ans='عدد النعاج ذات الحمل المؤكد المسجل: '+ps.length+'.';}
-else if(has('كم','عدد','احصاء','احصائيه','اجمالي','مجموع')&&has('انثي','نعاج','نعجه'))ans='عدد الإناث النشطة: '+count(females)+' من أصل '+count(live)+' حيوان نشط.';
-else if(has('كم','عدد','احصاء','احصائيه','اجمالي','مجموع')&&has('ذكر','كباش','كبش'))ans='عدد الذكور النشطة: '+count(males)+'.';
-else if(has('كم','عدد','احصاء','احصائيه','اجمالي','مجموع')&&has('قطيع','حيوان','رؤوس','نشط'))ans='عدد الحيوانات النشطة: '+count(live)+'. الحالات غير النشطة: '+count(animals.filter(x=>x.status!=='نشط'))+'. إجمالي السجلات: '+count(animals)+'.';
-else if(has('حامل','حوامل','الحمل')){let ps=pregnancies().filter(e=>animalSafe(e.animalId));ans='الحمل المؤكد المسجل: '+ps.length+'.'+(ps.length?'\n'+ps.map(e=>{let a=animal(e.animalId);return (a?.code||'غير معروف')+' — موعد الولادة المتوقع '+(e.dueDate||'غير محدد')}).join('\n'):' لا توجد حالات حمل مؤكدة حالياً.')}
-else if(has('ولادة قادمه','الولادات القادمه','تلد','موعد الولاده','قربت تلد','قريبة تلد')){let ps=pregnancies().filter(e=>e.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));ans=ps.length?'مواعيد الولادة المتوقعة:\n'+ps.map(e=>{let a=animal(e.animalId);return (a?.code||'—')+' · '+e.dueDate+' · '+days(e.dueDate)+' يوم' }).join('\n'):'لا توجد مواعيد ولادة متوقعة مسجلة.'}
-else if(has('ملقحه ولم تفحص','ملقحه','بانتظار الفحص','لم تفحص')){let pending=data.events.filter(e=>e.type==='mating').filter(e=>!data.events.some(p=>p.type==='pregnancy'&&p.animalId===e.animalId&&p.date>=e.date));let ids=[...new Set(pending.map(e=>e.animalId))];ans=ids.length?'النعاج التي لها تلقيح دون فحص لاحق مسجل: '+ids.length+'\n'+ids.map(id=>animal(id)?.code||'—').join('، '):'لا توجد نعاج ملقحة تنتظر الفحص وفق السجلات الحالية.'}
-else if(has('وزن','اوزان','بدون وزن','ناقص وزن')){let missing=live.filter(a=>!a.weight&&!data.events.some(e=>e.type==='weight'&&e.animalId===a.id));ans='قياسات الوزن المسجلة: '+data.events.filter(e=>e.type==='weight').length+'. حيوانات دون وزن مسجل: '+missing.length+'.'+(missing.length?'\n'+missing.map(a=>a.code).join('، '):'')}
-else if(has('مخزون','رصيد العلف','كم بقي','المواد')){let st=stockBalances();ans=st.length?'أرصدة المخزون:\n'+st.map(x=>x.name+': '+fmt(x.qty)+' '+x.unit).join('\n'):'لا توجد حركات مخزون مسجلة.'}
-else if(has('مرض','صحه','الصحي','لقاح','علاج','دواء','بيطري')){let hs=data.events.filter(e=>e.type==='health'),due=hs.filter(e=>e.follow&&days(e.follow)>=0);ans='السجلات الصحية: '+hs.length+'. المتابعات القادمة المسجلة: '+due.length+'.'+(due.length?'\n'+due.map(e=>(animal(e.animalId)?.code||'—')+' · '+e.name+' · '+e.follow).join('\n'):'')}
-else if(has('ولادات','مواليد','توأم','انتاج')){let bs=data.events.filter(e=>e.type==='birth');ans='الولادات المسجلة: '+bs.length+'، المواليد الأحياء: '+bs.reduce((t,e)=>t+n(e.live),0)+'، المواليد الموتى: '+bs.reduce((t,e)=>t+n(e.dead),0)+'.'}
-else if(has('ربح','صافي','مالية','مصاريف','ايراد','دخل')){let inc=data.finance.filter(x=>x.kind==='income').reduce((t,x)=>t+n(x.amount),0),out=data.finance.filter(x=>x.kind==='expense').reduce((t,x)=>t+n(x.amount),0);ans='الإيرادات المسجلة: '+fmt(inc)+' دج. المصاريف: '+fmt(out)+' دج. الصافي: '+fmt(inc-out)+' دج.'}
-else if(matchedAnimal){let ev=data.events.filter(e=>e.animalId===matchedAnimal.id).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));ans='وجدت الحيوان '+matchedAnimal.code+(matchedAnimal.name?' ('+matchedAnimal.name+')':'')+'. الحالة: '+matchedAnimal.status+'، الجنس: '+matchedAnimal.sex+'، الوزن: '+(matchedAnimal.weight?matchedAnimal.weight+' كغ':'غير مسجل')+'، آخر حدث: '+(ev[0]?.date||'لا يوجد')+'.';actions.push({label:'فتح الملف',run:()=>profile(matchedAnimal.id)})}
-else{try{localStorage.setItem(ASSISTANT_PENDING_KEY,JSON.stringify({query:raw,createdAt:new Date().toISOString()}))}catch(_){}ans='لم أفهم طلبك: «'+raw+'». هل توجد كلمة محلية أو تعبير خاص تستعمله؟ علّمني معناها بهذا الشكل: الكلمة = معناها. مثال: الشارف = النعجة الكبيرة. سأحفظ التصحيح في قاموسي المحلي بعد أن توضحه، ولن أغيّر أي سجل في القطيع.'}
-assistantSay(ans,'bot',actions);assistantHistory.push({user:raw,assistant:ans});}
+function assistantSaveCorrection(term,meaning,example){term=String(term||'').trim().replace(/^['"«]|['"»]$/g,'');meaning=String(meaning||'').trim();if(!term||!meaning)return false;let items=assistantLoadLearned().filter(x=>assistantNorm(x.term)!==assistantNorm(term));items.push({id:Date.now().toString(36),term,meaning,example:example||'',createdAt:new Date().toISOString()});assistantSaveLearned(items);localStorage.removeItem(ASSISTANT_PENDING_KEY);return true}
+function assistantLatestByAnimal(events){
+ const map=new Map();
+ [...events].filter(e=>e.animalId).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.createdAt||'').localeCompare(String(b.createdAt||''))).forEach(e=>map.set(e.animalId,e));
+ return [...map.values()];
+}
+function assistantCurrentMated(){
+ const latest=assistantLatestByAnimal(data.events.filter(e=>e.type==='mating'));
+ return latest.filter(m=>{const a=animal(m.animalId);if(!a||a.status!=='نشط'||a.sex!=='أنثى')return false;
+  const laterPreg=data.events.some(e=>e.type==='pregnancy'&&e.animalId===m.animalId&&String(e.date||'')>=String(m.date||''));
+  const laterBirth=data.events.some(e=>e.type==='birth'&&e.animalId===m.animalId&&String(e.date||'')>=String(m.date||''));
+  return !laterPreg&&!laterBirth;
+ });
+}
+function assistantCurrentPregnancyTests(){
+ return assistantLatestByAnimal(data.events.filter(e=>e.type==='pregnancy')).filter(e=>{
+  const a=animal(e.animalId);return a&&a.status==='نشط'&&a.sex==='أنثى'&&
+  !data.events.some(b=>b.type==='birth'&&b.animalId===e.animalId&&String(b.date||'')>=String(e.date||''));
+ });
+}
+function assistantRun(){
+ const raw=$('ask').value.trim();if(!raw)return;
+ assistantSay(raw,'user');$('ask').value='';
+ let pending=null;try{pending=JSON.parse(localStorage.getItem(ASSISTANT_PENDING_KEY)||'null')}catch(_){}
+ const clean=raw.trim(), norm=assistantNorm(raw);
+ if(pending){
+  if(/^(الغاء|توقف|انس|انسى|لا)$/.test(norm)){localStorage.removeItem(ASSISTANT_PENDING_KEY);assistantSay('ألغيت التعلم ولم أحفظ أي تغيير.');return}
+  if(pending.stage==='term'){
+   const term=clean.replace(/^(الكلمة|الكلمه|العبارة|اقصد|أقصد|هي)\s*/,'').replace(/[؟?.،]+$/,'').trim();
+   if(!term){assistantSay('اكتب الكلمة أو العبارة التي تريد تعليمي إياها.');return}
+   localStorage.setItem(ASSISTANT_PENDING_KEY,JSON.stringify({...pending,stage:'meaning',term}));
+   assistantSay('ما معنى «'+term+'» عندك؟ اشرحها بكلماتك.');return;
+  }
+  if(pending.stage==='meaning'){
+   const meaning=clean.replace(/^(تعني|معناها|بمعنى|بمعني|اقصد|أقصد|يعني|هي)\s*/,'').trim();
+   if(!meaning){assistantSay('أحتاج شرحاً للمعنى حتى أحفظه.');return}
+   assistantSaveCorrection(pending.term,meaning,pending.query);
+   assistantSay('تعلمت «'+pending.term+'» = «'+meaning+'». سأستخدمها في الأسئلة القادمة.');assistantHistory.push({user:raw,assistant:'تم حفظ المصطلح'});return;
+  }
+ }
+ let q=assistantApplyLearned(raw);
+ const has=(...words)=>words.some(w=>q.includes(assistantNorm(w)));
+ const asksCount=has('كم','عدد','احصاء','احصائيه','اجمالي','مجموع','قداه','شحال');
+ const live=active(), females=live.filter(a=>a.sex==='أنثى'), males=live.filter(a=>a.sex==='ذكر');
+ const lambs=live.filter(a=>a.sex==='صغير'||a.category==='حمل');
+ const matings=data.events.filter(e=>e.type==='mating');
+ const tests=assistantCurrentPregnancyTests();
+ const confirmed=tests.filter(e=>e.result==='حامل');
+ const notPreg=tests.filter(e=>e.result==='غير حامل');
+ const waiting=assistantCurrentMated().filter(m=>!tests.some(p=>p.animalId===m.animalId&&String(p.date||'')>=String(m.date||'')));
+ const matched=assistantAnimal(q,raw);
+ let ans='',actions=[];
+ if(has('مساعدة','ماذا تستطيع','كيف استعمل','الاوامر')){
+  ans='أستطيع الإجابة عن أعداد القطيع وحالاته، التلقيح والحمل والفحوص والولادات، الصحة والتطعيمات، الأوزان والنمو، المخزون والأعلاف والمالية. أستطيع فتح ملف حيوان أو صفحة تسجيل. إذا لم أفهم مصطلحاً أسألك عنه وأحفظ تصحيحك.';
+ }else if(has('قاموس','الكلمات المتعلمه','ما تعلمت','المصطلحات')){
+  const items=assistantLoadLearned();ans=items.length?'المصطلحات التي تعلمتها:\n'+items.map(x=>'• '+x.term+' = '+x.meaning).join('\n'):'لم تعلمني أي مصطلح بعد.';
+ }else if(has('افتح','اذهب','انتقل','روح','صفحة')){
+  let page=null;if(has('القطيع','الحيوانات'))page='herd';else if(has('التكاثر','التلقيح','الولادات','الحمل'))page='breeding';else if(has('العلف','التغذيه','الخلطات'))page='feed';else if(has('الصحه','العلاج','التطعيم'))page='health';else if(has('الماليه','المصاريف','الايرادات'))page='finance';else if(has('المخزون'))page='stock';else if(has('التقارير'))page='reports';else if(has('النمو','الاوزان'))page='growth';else if(has('المساعد'))page='assistant';
+  if(page){showPage(page);ans='فتحت الصفحة المطلوبة.'}else ans='حدد الصفحة: القطيع، التكاثر، النمو، الصحة، التغذية، المالية، المخزون أو التقارير.';
+ }else if(has('اضف','اضافة','سجل','انشئ','جديد')&&has('نعجه','حيوان','كبش','حمل')){
+  showPage('herd');setTimeout(()=>animalForm(null),80);ans='فتحت نموذج إضافة حيوان. لم أحفظ شيئاً بعد.';
+ }else if(has('تلقيح جديد','اضف تلقيح','سجل تلقيح')){
+  assistantOpenBreeding('mating');ans='فتحت نموذج تسجيل التلقيح. لم يتم تسجيل تلقيح بعد.';
+ }else if(has('ولادة جديدة','اضف ولادة','سجل ولادة')){
+  assistantOpenBreeding('birth');ans='فتحت نموذج تسجيل الولادة. لم يتم تسجيل ولادة بعد.';
+ }else if(has('فحص جديد','افحص','فحص حمل','سجل فحص')){
+  assistantOpenBreeding('preg');ans='فتحت نموذج فحص الحمل. لم يتم تسجيل فحص بعد.';
+ }else if(matched&&(has('افتح','ملف','اعرض','معلومات','بيانات')||q===assistantNorm(matched.code)||q===assistantNorm(matched.name))){
+  profile(matched.id);ans='فتحت ملف '+matched.code+(matched.name?' · '+matched.name:'')+'.';
+ }else if(asksCount&&has('حملان','خراف صغيره','خرفان صغيره','مواليد','بركوس','بركوسات')){
+  ans='عدد الحملان النشطة المسجلة: '+lambs.length+'.'+(lambs.length?'\nالأرقام: '+lambs.map(a=>a.code).join('، '):'');
+ }else if(asksCount&&has('ملقحه','ملقحات','بانتظار الفحص','لم تفحص','ما تفحصتش')){
+  ans='النعاج الملقحة التي لا يوجد لها فحص حمل أحدث من آخر تلقيح مسجل: '+waiting.length+'.'+(waiting.length?'\n'+waiting.map(m=>aname(m.animalId)+' · تلقيح '+m.date).join('\n'):'');
+ }else if(asksCount&&has('حامل','حوامل')){
+  ans='النعاج ذات آخر فحص مسجل بنتيجة حامل ولم تسجل لها ولادة بعد: '+confirmed.length+'.'+(confirmed.length?'\n'+confirmed.map(e=>aname(e.animalId)+' · فحص '+e.date+' · ولادة متوقعة '+(e.dueDate||'غير محددة')).join('\n'):'');
+ }else if(asksCount&&has('غير حامل','فارغه','ماشي حامل')){
+  ans='النعاج التي كانت نتيجة آخر فحص حمل مسجل لها غير حامل: '+notPreg.length+'.'+(notPreg.length?'\n'+notPreg.map(e=>aname(e.animalId)+' · '+e.date).join('\n'):'');
+ }else if(asksCount&&has('تلقيح','تلقيحات')){
+  ans='إجمالي عمليات التلقيح المسجلة في السجل: '+matings.length+'. وعدد النعاج المختلفة التي لها تلقيح مسجل: '+new Set(matings.map(e=>e.animalId)).size+'. هذا إحصاء تاريخي وليس عدد الملقحات حالياً.';
+ }else if(asksCount&&has('ولادة','ولادات')){
+  const bs=data.events.filter(e=>e.type==='birth');
+  ans='الولادات المسجلة: '+bs.length+'، المواليد الأحياء: '+bs.reduce((t,e)=>t+n(e.live),0)+'، المواليد الموتى: '+bs.reduce((t,e)=>t+n(e.dead),0)+'.';
+ }else if(asksCount&&has('انثى','اناث','نعاج','نعجه','غنمات')){
+  ans='عدد الإناث النشطة: '+females.length+' من أصل '+live.length+' حيوان نشط.';
+ }else if(asksCount&&has('ذكر','كباش','كبش')){
+  ans='عدد الذكور النشطة: '+males.length+'.';
+ }else if(asksCount&&has('قطيع','حيوان','رؤوس','نشط')){
+  ans='الحيوانات النشطة: '+live.length+' (إناث '+females.length+'، ذكور '+males.length+'، حملان '+lambs.length+'). السجلات غير النشطة: '+data.animals.filter(a=>a.status!=='نشط').length+'.';
+ }else if(has('ما النعاج الحوامل','من الحوامل','اسماء الحوامل','النعاج الحوامل')){
+  ans=confirmed.length?'النعاج الحوامل حسب آخر فحص:\n'+confirmed.map(e=>aname(e.animalId)+' · '+e.date+' · موعد الولادة '+(e.dueDate||'غير محدد')).join('\n'):'لا توجد نعاج مسجلة كحامل وفق آخر فحص لكل نعجة.';
+ }else if(has('ولادة قادمة','الولادات القادمة','تلد','موعد الولادة','قربت تلد','قريبة تلد')){
+  const ps=confirmed.filter(e=>e.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+  ans=ps.length?'مواعيد الولادة المتوقعة:\n'+ps.map(e=>aname(e.animalId)+' · '+e.dueDate+' · '+days(e.dueDate)+' يوم').join('\n'):'لا توجد مواعيد ولادة متوقعة مسجلة لحالات الحمل المؤكدة الحالية.';
+ }else if(has('تطعيم','تلقيح ضد','لقاح','علاج','مرض','دواء','صحي','بيطري','متابعة صحية')){
+  const hs=data.events.filter(e=>e.type==='health'),future=hs.filter(e=>e.follow&&days(e.follow)>=0),overdue=hs.filter(e=>e.follow&&days(e.follow)<0);
+  ans='السجلات الصحية المسجلة: '+hs.length+'. مواعيد متابعة قادمة أو اليوم: '+future.length+'. متابعات متأخرة: '+overdue.length+'.'+(future.length?'\nالقادمة:\n'+future.map(e=>aname(e.animalId)+' · '+(e.name||e.recordType||'متابعة')+' · '+e.follow).join('\n'):'')+(overdue.length?'\nالمتأخرة:\n'+overdue.map(e=>aname(e.animalId)+' · '+(e.name||e.recordType||'متابعة')+' · '+e.follow).join('\n'):'');
+ }else if(has('وزن','اوزان','نمو','زيادة الوزن')){
+  const ws=data.events.filter(e=>e.type==='weight'),missing=live.filter(a=>!a.weight&&!ws.some(e=>e.animalId===a.id));
+  ans='قياسات الوزن المسجلة: '+ws.length+'. حيوانات نشطة دون وزن مسجل: '+missing.length+'.'+(missing.length?'\n'+missing.map(a=>a.code).join('، '):'');
+ }else if(has('مخزون','رصيد العلف','كم بقي','المواد')){
+  const st=stockBalances();ans=st.length?'أرصدة المخزون:\n'+st.map(x=>x.name+': '+fmt(x.qty)+' '+x.unit).join('\n'):'لا توجد حركات مخزون مسجلة.';
+ }else if(has('خلطة','خلطات','علف','اعلاف','أعلاف')){
+  ans='عدد المواد العلفية المعرفة: '+data.ingredients.length+'. أرصدة المخزون المسجلة: '+stockBalances().length+'. افتح صفحة التغذية لعرض الخلطات والحسابات.';
+ }else if(has('ربح','صافي','مالية','مصاريف','ايراد','دخل')){
+  const inc=data.finance.filter(x=>x.kind==='income').reduce((t,x)=>t+n(x.amount),0),out=data.finance.filter(x=>x.kind==='expense').reduce((t,x)=>t+n(x.amount),0);
+  ans='الإيرادات المسجلة: '+fmt(inc)+' دج. المصاريف: '+fmt(out)+' دج. الصافي: '+fmt(inc-out)+' دج.';
+ }else if(matched){
+  const ev=data.events.filter(e=>e.animalId===matched.id).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  ans='وجدت '+matched.code+(matched.name?' ('+matched.name+')':'')+'. الحالة: '+matched.status+'، الجنس: '+matched.sex+'، الوزن: '+(matched.weight?matched.weight+' كغ':'غير مسجل')+'، عدد أحداثها المسجلة: '+ev.length+'.';
+  actions.push({label:'فتح الملف',run:()=>profile(matched.id)});
+ }else{
+  localStorage.setItem(ASSISTANT_PENDING_KEY,JSON.stringify({stage:'term',query:raw,createdAt:new Date().toISOString()}));
+  ans='لم أتمكن من تحديد المقصود من «'+raw+'». ما الكلمة أو العبارة التي تريد تعليمي معناها؟ لن أغيّر أي سجل من تلقاء نفسي.';
+ }
+ assistantSay(ans,'bot',actions);assistantHistory.push({user:raw,assistant:ans});
+}
 function animalSafe(id){return !!animal(id)}
 assistantRenderLearned();$('askBtn').onclick=assistantRun;$('ask').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();assistantRun()}});$('clearAsk').onclick=()=>{$('ask').value='';$('assistantChat').innerHTML='';assistantSay('بدأنا محادثة جديدة. كيف أساعدك؟')};document.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{$('ask').value=b.dataset.ask;assistantRun()});let assistantRecognition=null;$('voiceBtn').onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('التعرّف الصوتي غير مدعوم في هذا المتصفح؛ استخدم الكتابة.');return}if(assistantRecognition){assistantRecognition.stop();assistantRecognition=null;$('voiceBtn').textContent='🎙 تحدث';return}assistantRecognition=new SR();assistantRecognition.lang='ar-DZ';assistantRecognition.interimResults=false;assistantRecognition.maxAlternatives=1;$('voiceBtn').textContent='جارٍ الاستماع… اضغط للإيقاف';assistantRecognition.onresult=e=>{$('ask').value=e.results[0][0].transcript;assistantRun()};assistantRecognition.onerror=()=>toast('تعذر التعرف على الصوت. تحقق من إذن الميكروفون والاتصال.');assistantRecognition.onend=()=>{$('voiceBtn').textContent='🎙 تحدث';assistantRecognition=null};assistantRecognition.start()};
-$('exportBtn').onclick=async()=>{let payload={format:'raee-complete-backup',version:1,exportedAt:new Date().toISOString(),data:{}};for(let s of stores)payload.data[s]=s==='settings'?data.settings:data[s];let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='raee-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('تم إنشاء النسخة الاحتياطية')};
-$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let file=e.target.files&&e.target.files[0];if(!file) return;let p=JSON.parse(await file.text());if(p.format!=='raee-complete-backup'||!p.data||typeof p.data!=='object')throw Error('bad format');for(const st of stores){if(st==='settings')continue;if(!Array.isArray(p.data[st]))throw Error('missing '+st);if(p.data[st].some(x=>!x||typeof x!=='object'||!x.id))throw Error('bad record '+st)}let animals=p.data.animals;if(new Set(animals.map(a=>String(a.code||'').trim().toLowerCase())).size!==animals.length||animals.some(a=>!String(a.code||'').trim()))throw Error('duplicate animal code');let ids=new Set(animals.map(a=>a.id));if(animals.some(a=>(a.motherId&&!ids.has(a.motherId))||(a.fatherId&&!ids.has(a.fatherId))))throw Error('invalid parent reference');if(!confirm('سيتم استبدال كل البيانات الحالية. أنشئ نسخة احتياطية أولاً إن لم تفعل. هل تريد المتابعة؟'))return;await new Promise((resolve,reject)=>{let tx=db.transaction(stores,'readwrite');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('restore aborted'));for(const st of stores){let os=tx.objectStore(st);os.clear();let arr=st==='settings'?[{id:'config',value:p.data.settings||{gestation:147,lang:'ar'}}]:p.data[st];for(const rec of arr)os.put(rec)}});await refresh();toast('تم الاسترجاع والتحقق بنجاح')}catch(err){console.error('restore failed',err);toast('تعذر الاسترجاع: النسخة غير صالحة أو لم تكتمل العملية')}finally{e.target.value=''}};
+$('exportBtn').onclick=async()=>{let payload={format:'raee-complete-backup',version:1,exportedAt:new Date().toISOString(),data:{}};for(let s of stores)payload.data[s]=s==='settings'?data.settings:data[s];payload.data.assistantLearned=assistantLoadLearned();let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='raee-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('تم إنشاء النسخة الاحتياطية')};
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let file=e.target.files&&e.target.files[0];if(!file) return;let p=JSON.parse(await file.text());if(p.format!=='raee-complete-backup'||!p.data||typeof p.data!=='object')throw Error('bad format');for(const st of stores){if(st==='settings')continue;if(!Array.isArray(p.data[st]))throw Error('missing '+st);if(p.data[st].some(x=>!x||typeof x!=='object'||!x.id))throw Error('bad record '+st)}let animals=p.data.animals;if(new Set(animals.map(a=>String(a.code||'').trim().toLowerCase())).size!==animals.length||animals.some(a=>!String(a.code||'').trim()))throw Error('duplicate animal code');let ids=new Set(animals.map(a=>a.id));if(animals.some(a=>(a.motherId&&!ids.has(a.motherId))||(a.fatherId&&!ids.has(a.fatherId))))throw Error('invalid parent reference');if(!confirm('سيتم استبدال كل البيانات الحالية. أنشئ نسخة احتياطية أولاً إن لم تفعل. هل تريد المتابعة؟'))return;await new Promise((resolve,reject)=>{let tx=db.transaction(stores,'readwrite');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('restore aborted'));for(const st of stores){let os=tx.objectStore(st);os.clear();let arr=st==='settings'?[{id:'config',value:p.data.settings||{gestation:147,lang:'ar'}}]:p.data[st];for(const rec of arr)os.put(rec)}});await refresh();if(Array.isArray(p.data.assistantLearned))assistantSaveLearned(p.data.assistantLearned);toast('تم الاسترجاع والتحقق بنجاح')}catch(err){console.error('restore failed',err);toast('تعذر الاسترجاع: النسخة غير صالحة أو لم تكتمل العملية')}finally{e.target.value=''}};
 $('csvBtn').onclick=()=>{let cols=['code','name','sex','breed','birth','status','weight','source'];let csv=[cols.join(';'),...data.animals.map(a=>cols.map(k=>'"'+String(a[k]??'').replaceAll('"','""')+'"').join(';'))].join('\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='raee-herd.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $('mated-search').addEventListener('input',renderMatedEwes);$('mated-sort').addEventListener('change',renderMatedEwes);
  $('breedingAdd').onclick=()=>{$('breedingAddMenu').style.display=$('breedingAddMenu').style.display==='none'?'flex':'none'};
