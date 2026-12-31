@@ -1,73 +1,63 @@
-const CACHE = 'raee-complete-v6-inra-eu14';
-const FILES = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png'
-];
+const CACHE = 'raee-complete-v6-inra-eu15';
+const CACHE_PREFIX = 'raee-';
+const CORE_FILES = ['./', './index.html'];
+const OPTIONAL_FILES = ['./manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
-// تثبيت: فتح الكاش وإضافة الملفات
-self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE)
-      .then(c => c.addAll(FILES).catch(err => {
-        // إذا فشل أحد الملفات (مثل الأيقونات المفقودة)، سجل الخطأ لكن لا توقف التثبيت
-        console.warn('SW: بعض الملفات لم تُخزن مؤقتاً', err);
-      }))
-      .then(() => self.skipWaiting())
-  );
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // ملفات التطبيق الأساسية مطلوبة لنجاح التثبيت؛ الملفات الاختيارية لا توقفه.
+    await cache.addAll(CORE_FILES);
+    await Promise.allSettled(OPTIONAL_FILES.map(file => cache.add(file)));
+    await self.skipWaiting();
+  })());
 });
 
-// تفعيل: حذف الكاشات القديمة
-self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(ks => Promise.all(
-        ks.filter(k => k !== CACHE).map(k => caches.delete(k))
-      ))
-      .then(() => self.clients.claim())
-  );
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names
+      .filter(name => name.startsWith(CACHE_PREFIX) && name !== CACHE)
+      .map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
 });
 
-// جلب: استراتيجية ذكية
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
-  const url = new URL(e.request.url);
-  const isHTML = url.pathname.endsWith('/') || url.pathname.endsWith('.html');
-
+  const isHTML = request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
   if (isHTML) {
-    // Network First لملفات HTML: حاول الشبكة أولاً، ثم الكاش
-    e.respondWith(
-      fetch(e.request)
-        .then(r => {
-          if (r.ok) {
-            const cp = r.clone();
-            caches.open(CACHE).then(x => x.put(e.request, cp));
-          }
-          return r;
-        })
-        .catch(() => caches.match(e.request, { ignoreSearch: true })
-          .then(c => c || caches.match('./index.html'))
-        )
-    );
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (error) {
+        const cached = await caches.match(request, {cacheName: CACHE, ignoreSearch: true});
+        if (cached) return cached;
+        const home = await caches.match('./index.html', {cacheName: CACHE});
+        if (home) return home;
+        throw error;
+      }
+    })());
     return;
   }
 
-  // Cache First لبقية الملفات (CSS, JS, صور, ...)
-  e.respondWith(
-    caches.match(e.request, { ignoreSearch: true })
-      .then(c => {
-        if (c) return c;
-        return fetch(e.request).then(r => {
-          if (r.ok) {
-            const cp = r.clone();
-            caches.open(CACHE).then(x => x.put(e.request, cp));
-          }
-          return r;
-        });
-      })
-      .catch(() => caches.match('./index.html'))
-  );
+  event.respondWith((async () => {
+    const cached = await caches.match(request, {cacheName: CACHE, ignoreSearch: true});
+    if (cached) return cached;
+    const response = await fetch(request);
+    if (response && response.ok) {
+      const cache = await caches.open(CACHE);
+      await cache.put(request, response.clone());
+    }
+    return response;
+  })());
 });
