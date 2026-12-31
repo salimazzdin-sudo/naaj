@@ -1,4 +1,4 @@
-const CACHE = 'raee-complete-v6-inra-eu15';
+const CACHE = 'raee-complete-v6-inra-eu16';
 const CACHE_PREFIX = 'raee-';
 const CORE_FILES = ['./', './index.html'];
 const OPTIONAL_FILES = ['./manifest.webmanifest', './icon-192.png', './icon-512.png'];
