@@ -83,6 +83,142 @@ input:focus,select:focus,textarea:focus{border-color:#2563EB;box-shadow:0 0 0 3p
 .page .head h2{border-right:4px solid var(--section-accent,#2563EB);padding-right:9px;border-radius:2px}
 .pill.ok,.assistant-dot{background-color:#0D9488}
 
+
+/* راعي — الهوية الاحترافية الداكنة المستوحاة من لوحة المؤشرات المرجعية */
+:root{
+ --navy:#071638;--navy2:#10285c;--blue:#2478f2;--blue2:#143b82;
+ --bg:#07142f;--card:#0d204b;--ink:#f5f8ff;--muted:#b8c7e3;--line:#244477;
+ --primary:#287cf5;--secondary:#38bdf8;--warning:#f5a623;--danger:#f04462;
+ --shadow:0 12px 30px rgba(0,0,0,.22);--card-radius:24px;--button-radius:13px;
+}
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{
+ background:radial-gradient(ellipse at 50% 0%,#173c83 0%,#0b2455 34%,#07142f 78%);
+ color:#f5f8ff;
+}
+html[data-theme="dark"] header{
+ background:linear-gradient(135deg,#071638 0%,#102b68 58%,#17468b 100%);
+ border:0;border-radius:0 0 30px 30px;padding:24px 20px 25px;
+ box-shadow:0 12px 30px rgba(0,0,0,.2);
+}
+html[data-theme="dark"] .brand h1{font-size:30px;letter-spacing:.2px}
+html[data-theme="dark"] .logo{
+ width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#1e65c9,#0d2b68);
+ border:2px solid #8bbcff;color:#fff;box-shadow:0 5px 18px #0005;
+}
+html[data-theme="dark"] .welcome{margin-top:15px}
+html[data-theme="dark"] .welcome h2{font-size:20px;color:#fff}
+html[data-theme="dark"] .welcome p{color:#c7d8f5}
+html[data-theme="dark"] main{padding:16px 14px 130px}
+html[data-theme="dark"] .page>.head{align-items:center;margin:5px 2px 16px}
+html[data-theme="dark"] .page>.head h2{color:#fff;font-size:20px}
+html[data-theme="dark"] .page>.head .sub{color:#b9c9e5}
+html[data-theme="dark"] .grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;
+}
+html[data-theme="dark"] .stat{
+ position:relative;overflow:hidden;min-height:142px;padding:18px 16px 16px;
+ border:1px solid #244b91;border-radius:25px;
+ background:linear-gradient(145deg,rgba(18,48,105,.98),rgba(7,24,61,.98));
+ box-shadow:0 10px 24px rgba(0,0,0,.2);color:#f8fbff;
+}
+html[data-theme="dark"] .stat:before{
+ content:"";position:absolute;left:14px;top:15px;width:42px;height:42px;
+ border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:800;
+ color:#fff;background:#2563eb;box-shadow:0 5px 16px #0003;
+}
+html[data-theme="dark"] .stat:nth-child(1):before{content:"🐑";background:#2563eb}
+html[data-theme="dark"] .stat:nth-child(2):before{content:"♀";background:#0e7490}
+html[data-theme="dark"] .stat:nth-child(3):before{content:"♂";background:#7c3aed}
+html[data-theme="dark"] .stat:nth-child(4):before{content:"♡";background:#0f9f9a}
+html[data-theme="dark"] .stat:nth-child(5):before{content:"🐑";background:#d97706}
+html[data-theme="dark"] .stat:nth-child(6):before{content:"▤";background:#64748b}
+html[data-theme="dark"] .stat:nth-child(7):before{content:"↗";background:#0e9fbd}
+html[data-theme="dark"] .stat:nth-child(8):before{content:"↘";background:#e11d48}
+html[data-theme="dark"] .stat small{
+ display:block;min-height:35px;padding-left:49px;color:#d8e5fb;
+ font-size:13px;font-weight:700;line-height:1.5;
+}
+html[data-theme="dark"] .stat strong{
+ display:block;color:#fff;font-size:clamp(25px,7vw,36px);line-height:1.25;
+ margin-top:14px;font-weight:800;overflow-wrap:anywhere;
+}
+html[data-theme="dark"] .stat em{display:block;color:#b8c9e8;font-size:11px;margin-top:5px}
+html[data-theme="dark"] .stat:nth-child(1){border-color:#2765c2}
+html[data-theme="dark"] .stat:nth-child(2){border-color:#0e7490}
+html[data-theme="dark"] .stat:nth-child(3){border-color:#6d4bc4}
+html[data-theme="dark"] .stat:nth-child(4){border-color:#0f8d8a}
+html[data-theme="dark"] .stat:nth-child(5){border-color:#b86a13}
+html[data-theme="dark"] .stat:nth-child(6){border-color:#53657f}
+html[data-theme="dark"] .stat:nth-child(7){border-color:#1685a5}
+html[data-theme="dark"] .stat:nth-child(8){border-color:#b83250}
+html[data-theme="dark"] .stat:hover{transform:translateY(-2px);box-shadow:0 14px 28px #0005}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .item{
+ background:linear-gradient(145deg,#102653,#0a1c43);color:#f5f8ff;
+ border:1px solid #254779;border-radius:20px;box-shadow:0 8px 22px #0003;
+}
+html[data-theme="dark"] .panel{padding:17px;margin-top:15px}
+html[data-theme="dark"] .panel h3{color:#fff;font-size:15px}
+html[data-theme="dark"] .sub,html[data-theme="dark"] .meta,
+html[data-theme="dark"] .muted,html[data-theme="dark"] .empty{color:#b9c9e5}
+html[data-theme="dark"] .empty b{color:#fff}
+html[data-theme="dark"] .rowline{border-color:#294875;color:#edf4ff}
+html[data-theme="dark"] .pill{background:#193c75;color:#e4efff}
+html[data-theme="dark"] .pill.ok{background:#075985;color:#d9f4ff}
+html[data-theme="dark"] .pill.warn{background:#713f12;color:#ffedbd}
+html[data-theme="dark"] .pill.bad{background:#7f1d36;color:#ffe0e7}
+html[data-theme="dark"] .btn.primary{background:linear-gradient(135deg,#287cf5,#1557d5);color:#fff}
+html[data-theme="dark"] .btn.secondary{background:#102e65;border:1px solid #4387ef;color:#eaf3ff}
+html[data-theme="dark"] .btn.ghost{color:#d0def5}
+html[data-theme="dark"] .btn.ghost:hover{background:#1c3767}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{
+ background:#0b1d43;color:#f5f8ff;border:1px solid #35517d;
+}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#91a7cb}
+html[data-theme="dark"] input:focus,html[data-theme="dark"] select:focus,html[data-theme="dark"] textarea:focus{
+ border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.18);
+}
+html[data-theme="dark"] th{background:#122b58;color:#d7e5ff}
+html[data-theme="dark"] td{color:#edf4ff}
+html[data-theme="dark"] .notice{background:#493516;color:#ffedc2;border:1px solid #866126}
+html[data-theme="dark"] .assistant-chat{background:#071632;border-color:#294875}
+html[data-theme="dark"] .assistant-msg.bot{background:#132c59;color:#f5f8ff;border-color:#31558b}
+html[data-theme="dark"] .assistant-msg.user{background:#164e91;color:#fff}
+html[data-theme="dark"] .bottom{
+ left:12px;right:12px;bottom:12px;padding:8px;
+ background:rgba(5,18,47,.94);border:1px solid #31558b;border-radius:24px;
+ box-shadow:0 12px 35px rgba(0,0,0,.42);backdrop-filter:blur(16px);
+}
+html[data-theme="dark"] .nav{gap:5px}
+html[data-theme="dark"] .nav button{
+ flex:0 0 68px;min-width:68px;padding:9px 4px;border-radius:16px;
+ color:#aebfdd;font-size:10px;
+}
+html[data-theme="dark"] .nav button span{font-size:21px;margin-bottom:5px}
+html[data-theme="dark"] .nav button.active{
+ background:linear-gradient(145deg,#1769ed,#0846bd);color:#fff;
+ box-shadow:0 5px 16px rgba(17,101,238,.35);outline:1px solid #4a9bff;
+}
+html[data-theme="dark"] .modal{background:rgba(1,8,24,.72);backdrop-filter:blur(7px)}
+html[data-theme="dark"] .sheet{background:#102653;color:#f5f8ff;border:1px solid #35578b}
+html[data-theme="dark"] .close{background:#1c3a6d;color:#fff}
+html[data-theme="dark"] .toast{background:#eaf2ff;color:#10234a;font-weight:700}
+html[data-theme="light"] body{background:#f4f7fc;color:#172235}
+@media(max-width:650px){
+ html[data-theme="dark"] main{padding:13px 12px 132px}
+ html[data-theme="dark"] .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ html[data-theme="dark"] .stat{min-height:142px;padding:15px 12px 13px;border-radius:22px}
+ html[data-theme="dark"] .stat:before{width:36px;height:36px;left:10px;top:12px;font-size:19px}
+ html[data-theme="dark"] .stat small{font-size:12px;padding-left:42px;min-height:39px}
+ html[data-theme="dark"] .stat strong{font-size:29px;margin-top:12px}
+ html[data-theme="dark"] .nav button{flex-basis:62px;min-width:62px}
+}
+@media(max-width:370px){
+ html[data-theme="dark"] .stat{min-height:132px;padding:12px 10px}
+ html[data-theme="dark"] .stat strong{font-size:25px}
+ html[data-theme="dark"] .stat small{font-size:11px}
+}
+
 </style></head>
 <body><div class="app">
 <header><div class="top"><div class="brand"><div class="logo"><i data-lucide="sheep">🐑</i></div><div><h1>راعي</h1></div></div><div class="head-actions"><button id="langToggle">ع / فر</button><button id="backupQuick">⇧</button></div></div><div class="welcome"><h2 id="welcomeTitle">إدارة قطيعك بذكاء</h2><p id="welcomeSub">سجل واحد مترابط لكل حيوان، وكل قرار مبني على بيانات.</p></div></header>
@@ -724,7 +860,7 @@ $('mated-search').addEventListener('input',renderMatedEwes);$('mated-sort').addE
  $('breedingAdd').onclick=()=>{$('breedingAddMenu').style.display=$('breedingAddMenu').style.display==='none'?'flex':'none'};
  $('breedingAddMenu').querySelectorAll('[data-breeding-form]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.breeding-form-panel').forEach(x=>x.style.display='none');let panel=$('breeding-'+b.dataset.breedingForm);panel.style.display='block';$('breedingAddMenu').style.display='none';panel.scrollIntoView({behavior:'smooth',block:'start'})});
 
-document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));function applyNightMode(enabled){document.documentElement.dataset.theme=enabled?'dark':'light';try{localStorage.setItem('raee-night-mode',enabled?'1':'0')}catch(e){}}const nightToggle=$('nightModeToggle');if(nightToggle){let savedNight=false;try{savedNight=localStorage.getItem('raee-night-mode')==='1'}catch(e){}nightToggle.checked=savedNight;applyNightMode(savedNight);nightToggle.addEventListener('change',()=>applyNightMode(nightToggle.checked));}else{try{applyNightMode(localStorage.getItem('raee-night-mode')==='1')}catch(e){}}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));function applyNightMode(enabled){document.documentElement.dataset.theme=enabled?'dark':'light';try{localStorage.setItem('raee-night-mode',enabled?'1':'0')}catch(e){}}const nightToggle=$('nightModeToggle');if(nightToggle){let savedNight=true;try{const savedTheme=localStorage.getItem('raee-night-mode');savedNight=savedTheme===null?true:savedTheme==='1'}catch(e){}nightToggle.checked=savedNight;applyNightMode(savedNight);nightToggle.addEventListener('change',()=>applyNightMode(nightToggle.checked));}else{try{applyNightMode(localStorage.getItem('raee-night-mode')==='1')}catch(e){}}
 
 document.addEventListener('click',e=>{let stat=e.target.closest('[data-stat]');if(stat){showPage('herd');$('herdSearch').value='';$('herdState').value='نشط';$('herdSex').value=stat.dataset.stat==='ewes'?'أنثى':stat.dataset.stat==='rams'?'ذكر':'';renderHerd();if(stat.dataset.stat==='preg'){let ids=new Set(pregnancies().map(x=>x.animalId));$('herdList').innerHTML=data.animals.filter(a=>ids.has(a.id)).map(a=>`<div class="item"><b>${esc(a.code)}${a.name?' — '+esc(a.name):''}</b><div class="meta">${esc(a.sex)} · ${esc(a.breed||'')}</div><button class="btn secondary small" data-profile="${a.id}">الملف</button></div>`).join('')||'<div class="empty">لا توجد حالات حمل مؤكدة.</div>'}else if(stat.dataset.stat==='lambs'){$('herdList').innerHTML=active().filter(a=>isLamb(a)).map(a=>`<div class="item" data-animal-card="${a.id}" style="cursor:pointer"><b>${esc(a.code)}${a.name?' — '+esc(a.name):' — دون اسم'}</b><div class="meta">${esc(a.sex)} · العمر: ${esc(animalAgeLabel(a))} · الميلاد: ${esc(animalBirthDate(a)||'—')}</div></div>`).join('')||'<div class="empty">لا توجد حملان دون 6 أشهر مسجلة.</div>'}return}let go=e.target.closest('[data-go]');if(go)showPage(go.dataset.go);let add=e.target.closest('[data-add]');if(add)animalForm(null);let card=e.target.closest('[data-animal-card]');if(card&&!e.target.closest('.herd-pick')&&!batchMode)profile(card.dataset.animalCard);let prof=e.target.closest('[data-profile]');if(prof)profile(prof.dataset.profile);let check=e.target.closest('[data-check-ewe]');if(check){showPage('breeding');$('p-ewe').value=check.dataset.checkEwe;$('p-date').value=today();syncPregnancyMatingDate();$('f-preg').scrollIntoView({behavior:'smooth',block:'center'});$('p-result').focus();}let edit=e.target.closest('[data-edit]');if(edit)animalForm(animal(edit.dataset.edit))});
 document.querySelectorAll('[data-stat]').forEach(x=>x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();x.click()}});$('batchCancel').onclick=()=>{batchMode=false;renderHerd();};$('batchSelectAll').onclick=()=>{let boxes=[...document.querySelectorAll('.herd-pick')],allChecked=boxes.length&&boxes.every(x=>x.checked);boxes.forEach(x=>x.checked=!allChecked);$('batchSelectAll').textContent=allChecked?'تحديد الكل':'إلغاء تحديد الكل'};$('batchAction').onclick=()=>{if(!batchMode){batchMode=true;renderHerd();toast('حدد الحيوانات المطلوبة');return}let ids=[...document.querySelectorAll('.herd-pick:checked')].map(x=>x.value);if(!ids.length){batchMode=false;renderHerd();toast('تم إغلاق وضع التحديد');return}openModal('إجراء جماعي · '+ids.length+' حيوان',`<form id="batchForm" class="formgrid"><div class="field"><label>نوع السجل</label><select id="batchType"><option>لقاح</option><option>علاج</option><option>متابعة</option><option>فحص</option></select></div><div class="field"><label>التاريخ</label><input id="batchDate" type="date" value="${today()}" required></div><div class="field full"><label>اسم اللقاح/العلاج/الإجراء</label><input id="batchName" required></div><div class="field"><label>الجرعة أو الملاحظة</label><input id="batchDose"></div><div class="field"><label>موعد المتابعة</label><input id="batchFollow" type="date"></div><button class="btn primary">حفظ للجميع</button></form>`);$('batchForm').onsubmit=async ev=>{ev.preventDefault();for(let id of ids)await event('health',id,{date:$('batchDate').value,recordType:$('batchType').value,name:$('batchName').value,dose:$('batchDose').value,follow:$('batchFollow').value,withdraw:0,cost:0,notes:'سجل جماعي'});batchMode=false;await refresh();closeModal();toast('تم تسجيل الإجراء للحيوانات المحددة')}};$('herdSearch').oninput=renderHerd;$('herdSex').onchange=renderHerd;$('herdState').onchange=renderHerd;$('herdSort').onchange=renderHerd;$('modalClose').onclick=closeModal;$('backupQuick').onclick=()=>$('exportBtn').click();
