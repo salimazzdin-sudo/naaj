@@ -860,7 +860,30 @@ $('mated-search').addEventListener('input',renderMatedEwes);$('mated-sort').addE
  $('breedingAdd').onclick=()=>{$('breedingAddMenu').style.display=$('breedingAddMenu').style.display==='none'?'flex':'none'};
  $('breedingAddMenu').querySelectorAll('[data-breeding-form]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.breeding-form-panel').forEach(x=>x.style.display='none');let panel=$('breeding-'+b.dataset.breedingForm);panel.style.display='block';$('breedingAddMenu').style.display='none';panel.scrollIntoView({behavior:'smooth',block:'start'})});
 
-document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));function applyNightMode(enabled){document.documentElement.dataset.theme=enabled?'dark':'light';try{localStorage.setItem('raee-night-mode',enabled?'1':'0')}catch(e){}}const nightToggle=$('nightModeToggle');if(nightToggle){let savedNight=true;try{const savedTheme=localStorage.getItem('raee-night-mode');savedNight=savedTheme===null?true:savedTheme==='1'}catch(e){}nightToggle.checked=savedNight;applyNightMode(savedNight);nightToggle.addEventListener('change',()=>applyNightMode(nightToggle.checked));}else{try{applyNightMode(localStorage.getItem('raee-night-mode')==='1')}catch(e){}}
+
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+
+function applyNightMode(enabled){
+  document.documentElement.dataset.theme=enabled?'dark':'light';
+  try{
+    localStorage.setItem('raee-night-mode',enabled?'1':'0');
+  }catch(e){}
+}
+
+let savedNight=true;
+try{
+  const savedTheme=localStorage.getItem('raee-night-mode');
+  savedNight=savedTheme===null?true:savedTheme==='1';
+}catch(e){}
+
+const nightToggle=$('nightModeToggle');
+if(nightToggle){
+  nightToggle.checked=savedNight;
+  applyNightMode(savedNight);
+  nightToggle.addEventListener('change',()=>applyNightMode(nightToggle.checked));
+}else{
+  applyNightMode(savedNight);
+}
 
 document.addEventListener('click',e=>{let stat=e.target.closest('[data-stat]');if(stat){showPage('herd');$('herdSearch').value='';$('herdState').value='نشط';$('herdSex').value=stat.dataset.stat==='ewes'?'أنثى':stat.dataset.stat==='rams'?'ذكر':'';renderHerd();if(stat.dataset.stat==='preg'){let ids=new Set(pregnancies().map(x=>x.animalId));$('herdList').innerHTML=data.animals.filter(a=>ids.has(a.id)).map(a=>`<div class="item"><b>${esc(a.code)}${a.name?' — '+esc(a.name):''}</b><div class="meta">${esc(a.sex)} · ${esc(a.breed||'')}</div><button class="btn secondary small" data-profile="${a.id}">الملف</button></div>`).join('')||'<div class="empty">لا توجد حالات حمل مؤكدة.</div>'}else if(stat.dataset.stat==='lambs'){$('herdList').innerHTML=active().filter(a=>isLamb(a)).map(a=>`<div class="item" data-animal-card="${a.id}" style="cursor:pointer"><b>${esc(a.code)}${a.name?' — '+esc(a.name):' — دون اسم'}</b><div class="meta">${esc(a.sex)} · العمر: ${esc(animalAgeLabel(a))} · الميلاد: ${esc(animalBirthDate(a)||'—')}</div></div>`).join('')||'<div class="empty">لا توجد حملان دون 6 أشهر مسجلة.</div>'}return}let go=e.target.closest('[data-go]');if(go)showPage(go.dataset.go);let add=e.target.closest('[data-add]');if(add)animalForm(null);let card=e.target.closest('[data-animal-card]');if(card&&!e.target.closest('.herd-pick')&&!batchMode)profile(card.dataset.animalCard);let prof=e.target.closest('[data-profile]');if(prof)profile(prof.dataset.profile);let check=e.target.closest('[data-check-ewe]');if(check){showPage('breeding');$('p-ewe').value=check.dataset.checkEwe;$('p-date').value=today();syncPregnancyMatingDate();$('f-preg').scrollIntoView({behavior:'smooth',block:'center'});$('p-result').focus();}let edit=e.target.closest('[data-edit]');if(edit)animalForm(animal(edit.dataset.edit))});
 document.querySelectorAll('[data-stat]').forEach(x=>x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();x.click()}});$('batchCancel').onclick=()=>{batchMode=false;renderHerd();};$('batchSelectAll').onclick=()=>{let boxes=[...document.querySelectorAll('.herd-pick')],allChecked=boxes.length&&boxes.every(x=>x.checked);boxes.forEach(x=>x.checked=!allChecked);$('batchSelectAll').textContent=allChecked?'تحديد الكل':'إلغاء تحديد الكل'};$('batchAction').onclick=()=>{if(!batchMode){batchMode=true;renderHerd();toast('حدد الحيوانات المطلوبة');return}let ids=[...document.querySelectorAll('.herd-pick:checked')].map(x=>x.value);if(!ids.length){batchMode=false;renderHerd();toast('تم إغلاق وضع التحديد');return}openModal('إجراء جماعي · '+ids.length+' حيوان',`<form id="batchForm" class="formgrid"><div class="field"><label>نوع السجل</label><select id="batchType"><option>لقاح</option><option>علاج</option><option>متابعة</option><option>فحص</option></select></div><div class="field"><label>التاريخ</label><input id="batchDate" type="date" value="${today()}" required></div><div class="field full"><label>اسم اللقاح/العلاج/الإجراء</label><input id="batchName" required></div><div class="field"><label>الجرعة أو الملاحظة</label><input id="batchDose"></div><div class="field"><label>موعد المتابعة</label><input id="batchFollow" type="date"></div><button class="btn primary">حفظ للجميع</button></form>`);$('batchForm').onsubmit=async ev=>{ev.preventDefault();for(let id of ids)await event('health',id,{date:$('batchDate').value,recordType:$('batchType').value,name:$('batchName').value,dose:$('batchDose').value,follow:$('batchFollow').value,withdraw:0,cost:0,notes:'سجل جماعي'});batchMode=false;await refresh();closeModal();toast('تم تسجيل الإجراء للحيوانات المحددة')}};$('herdSearch').oninput=renderHerd;$('herdSex').onchange=renderHerd;$('herdState').onchange=renderHerd;$('herdSort').onchange=renderHerd;$('modalClose').onclick=closeModal;$('backupQuick').onclick=()=>$('exportBtn').click();
